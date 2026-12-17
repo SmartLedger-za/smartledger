@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e3a5f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SmartLedger">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>SmartLedger</title>
+<meta name="claude:search" content="SmartLedger is a phone-friendly quoting, invoicing and delivery note tool for small businesses. You price jobs as quotes, invoice them in full or line by line, generate matching delivery notes and save each document as a PDF. A dashboard shows open quotes, work in process, revenue, VAT and a quoted versus invoiced trend chart. It looks like a clean navy business app with bottom tabs, similar to a simple accounting or billing app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f8;--card:#ffffff;--ink:#0f1b2d;--mute:#5a6a7f;--line:#dfe5ed;--soft:#eef2f7;--pri:#1e3a5f;--green:#178a5c;--blue:#2f6fd6;--amber:#a86400;--violet:#6a46c2;--red:#c0392b;--warnbg:#fff6e5;--warnln:#f1d39b;--navy:#1e3a5f;--onpri:#fff;--bot:env(safe-area-inset-bottom)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b121c;--card:#141e2b;--ink:#e7edf5;--mute:#93a3b8;--line:#25334a;--soft:#1b2738;--pri:#4d82c9;--green:#3cc48d;--blue:#6aa4ff;--amber:#f2b555;--violet:#b39af5;--red:#ff7d6e;--warnbg:#2b2210;--warnln:#5a4520}}
+:root[data-theme=dark]{--bg:#0b121c;--card:#141e2b;--ink:#e7edf5;--mute:#93a3b8;--line:#25334a;--soft:#1b2738;--pri:#4d82c9;--green:#3cc48d;--blue:#6aa4ff;--amber:#f2b555;--violet:#b39af5;--red:#ff7d6e;--warnbg:#2b2210;--warnln:#5a4520}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.15}
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:12px}
+.top h1{font-size:22px;font-weight:700;flex:1}
+.top .brand{font-size:13px;opacity:.75;font-weight:500}
+.top .tb{background:#fff;color:var(--navy);border:0;border-radius:999px;padding:0 16px;height:40px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+main{padding:16px 16px calc(96px + var(--bot));max-width:760px;margin:0 auto}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:var(--bot)}
+nav.tabs button{border:0;background:none;padding:8px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:500;color:var(--mute);min-height:58px}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-current=page]{color:var(--pri)}
+nav.tabs button[aria-current=page] svg{stroke-width:2.3}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat .l{font-size:13px;color:var(--mute);font-weight:500}
+.stat .v{font-size:22px;font-weight:700;letter-spacing:-.01em;margin-top:2px;overflow-wrap:anywhere}
+.stat .s{font-size:13px;color:var(--mute)}
+.stat.big{background:var(--navy);color:#fff;border-color:var(--navy)}
+.stat.big .l,.stat.big .s{color:#c9d6e8}
+.grid3 .stat .v{font-size:16px}
+.seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;height:38px;font-size:14px;font-weight:500;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.sec{margin:22px 0 10px;font-size:15px;font-weight:600;color:var(--mute)}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:48px;padding:10px 16px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.btn.ok{background:var(--green);border-color:var(--green);color:#fff}
+.btn.danger{color:var(--red)}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.45}
+.btn svg{width:18px;height:18px;flex:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.item:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.actions .wide{grid-column:1/-1}
+label.f{display:block;margin-bottom:12px}
+label.f>span{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+input[type=text],input[type=number],input[type=date],input[type=search],textarea,select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:11px 12px;font-size:16px;min-height:46px}
+textarea{resize:vertical;min-height:84px;line-height:1.4}
+.fr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fr2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.list{display:grid;gap:8px}
+.item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.item .t{display:flex;gap:8px;align-items:baseline}
+.item .no{font-weight:700;font-size:15px}
+.item .amt{margin-left:auto;font-weight:700;font-size:15px;white-space:nowrap}
+.item .c{font-size:15px;margin-top:2px;overflow-wrap:anywhere}
+.item .m{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin-top:4px;flex-wrap:wrap}
+.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;background:var(--soft);white-space:nowrap}
+.chip.Open{color:var(--blue)}.chip.Accepted{color:var(--amber)}.chip.Partially{color:var(--violet)}.chip.Invoiced{color:var(--green)}
+.empty{text-align:center;padding:36px 20px;color:var(--mute)}
+.empty h2{color:var(--ink);font-size:20px;margin-bottom:6px}
+.empty svg{width:56px;height:56px;color:var(--pri);opacity:.8}
+.banner{background:var(--warnbg);border:1px solid var(--warnln);border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+.banner b{display:block}
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+.sheet[hidden]{display:none}
+.sheet .top{gap:8px}
+.sheet .top h1{font-size:19px}
+.back{background:none;border:0;color:#fff;width:44px;height:44px;margin-left:-10px;display:grid;place-items:center}
+.back svg{width:26px;height:26px}
+.sheet main{padding-bottom:calc(110px + var(--bot))}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + var(--bot));display:flex;gap:10px}
+.bar .btn{flex:1}
+.sigbox{position:relative;height:210px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sigbox canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.sigline{position:absolute;left:18px;right:18px;bottom:48px;border-bottom:1.5px dashed #b4bfcd;pointer-events:none}
+.sighint{position:absolute;left:18px;bottom:26px;font-size:13px;color:#8a97a8;pointer-events:none}
+.sigthumb{display:block;max-width:100%;max-height:70px;margin-top:8px;background:#fff;border-radius:6px}
+.chip.Signed{color:var(--green)}.chip.Awaiting{color:var(--amber)}
+.lines{display:grid;gap:6px}
+.ln{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}
+.ln[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 35%,transparent)}
+.ln .d{font-weight:600;font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}
+.ln .m{display:flex;gap:8px;font-size:13px;color:var(--mute);margin-top:2px}
+.ln .m b{margin-left:auto;color:var(--ink);font-size:14px}
+.tot{display:grid;gap:4px;margin-top:12px;font-size:15px}
+.tot div{display:flex;justify-content:space-between}
+.tot .g{font-weight:700;font-size:18px;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.toggle{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
+.toggle button{flex:1;border:0;background:none;border-radius:9px;height:40px;font-weight:600;color:var(--mute)}
+.toggle button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.paper{display:grid;gap:12px;margin-top:14px}
+.paper canvas{width:100%;height:auto;background:#fff;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 20px rgba(15,27,45,.10)}
+.il{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px}
+.il .d{font-weight:600;overflow-wrap:anywhere}
+.il .q{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0;font-size:13px;color:var(--mute)}
+.il .q b{display:block;color:var(--ink);font-size:16px}
+.il .n{display:flex;gap:8px;align-items:center}
+.il .n input{flex:1}
+.chart{width:100%;height:230px;display:block}
+.chart text{font-size:11px;fill:var(--mute);font-family:inherit}
+.legend{display:flex;gap:8px;flex-wrap:wrap}
+.legend button{border:1px solid var(--line);background:var(--card);border-radius:999px;height:36px;padding:0 12px;display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.legend button[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.rel{display:grid;gap:6px;margin-top:6px}
+.note{font-size:13px;color:var(--mute)}
+.logo{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.logo .pv{width:96px;height:56px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;background:#fff;overflow:hidden;color:#888;font-size:12px}
+.logo .pv img{max-width:100%;max-height:100%}
+.dlg{position:fixed;inset:0;z-index:40;background:rgba(5,12,22,.55);display:grid;align-items:end;padding:16px 12px calc(16px + var(--bot))}
+.dlg[hidden]{display:none}
+.dlg .box{background:var(--card);border-radius:18px;padding:20px;max-width:480px;width:100%;margin:0 auto}
+.dlg h3{font-size:19px;margin-bottom:8px}
+.dlg p{margin:0 0 16px;color:var(--mute);white-space:pre-line}
+.dlg .row .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--bot));transform:translateX(-50%);z-index:50;background:#0f1b2d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast[hidden]{display:none}
+.sync{display:flex;gap:8px;align-items:center;font-size:14px}
+.sync i{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
+.sync.ok i{background:var(--green)}.sync.warn i{background:var(--amber)}
+.hide{display:none!important}
+@media(min-width:620px){.grid2.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.ln,.item,.btn{transition:transform .08s}.item:active,.btn:active{transform:scale(.985)}}
+</style>
+</head>
+<body>
+<header class="top" id="topbar"><div style="flex:1"><div class="brand">SmartLedger</div><h1 id="title">Dashboard</h1></div><button class="tb hide" id="newBtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New quote</button></header>
+<main id="view"><p class="note">Loading SmartLedger…</p></main>
+<nav class="tabs" id="tabs" aria-label="Sections">
+<button type="button" data-v="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></svg>Dashboard</button>
+<button type="button" data-v="quotes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Quotes</button>
+<button type="button" data-v="invoices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h3"/></svg>Invoices</button>
+<button type="button" data-v="delivery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h13v10H1zM14 9h4l4 4v3h-8z"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>Delivery</button>
+<button type="button" data-v="company"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</nav>
+<section class="sheet" id="sheet" hidden aria-modal="true" role="dialog"></section>
+<div class="dlg" id="dlg" hidden><div class="box" role="alertdialog" aria-labelledby="dlgT"><h3 id="dlgT"></h3><p id="dlgM"></p><div class="row"><button class="btn" type="button" id="dlgNo">Cancel</button><button class="btn pri" type="button" id="dlgYes">OK</button></div></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<input type="file" id="fileLogo" accept="image/png,image/jpeg,image/webp" hidden>
+<input type="file" id="fileImport" accept="application/json,.json" hidden>
+<script>
+{
+const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,761,761,761,761,1000,761,761,761,761,761,761,761,761,761,761,761,222,222,333,333,350,556,1000,761,761,761,761,761,761,761,761,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500];
+const HB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,761,761,761,761,1000,761,761,761,761,761,761,761,761,761,761,761,278,278,500,500,350,556,1000,761,761,761,761,761,761,761,761,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const r2=n=>Math.round(((+n)||0)*100+Number.EPSILON*100)/100;
+const num=v=>{const n=parseFloat(String(v).replace(/[\s,]/g,''));return isFinite(n)?n:0};
+const qfmt=n=>{n=+n||0;return (Math.round(n*1000)/1000).toLocaleString('en-US',{maximumFractionDigits:3})};
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const niceDate=s=>{const d=pd(s);return d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()};
+const EPS=1e-9;
+const inArt=typeof window.claude?.use==='function';
+const APP_VER='1.1';
+
+const DEF={name:'',abbr:'ABC',vat:15,cur:'R',bank:'',terms:'Lead time: 5-7 working days from acceptance.\nThis quotation is valid for 30 days.\nA 50% deposit is required before work commences.',logo:'',logoW:0,logoH:0};
+let S={settings:{...DEF},quotes:[],invoices:[],notes:[]};
+const money=(n,cur)=>{cur=cur??S.settings.cur;const v=r2(n);const s=Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return (v<0?'-':'')+(cur?cur+' ':'')+s};
+const short=n=>{const a=Math.abs(n);const c=S.settings.cur?S.settings.cur+' ':'';if(a>=1e6)return c+(n/1e6).toFixed(a>=1e7?0:1)+'m';if(a>=1e3)return c+(n/1e3).toFixed(a>=1e4?0:1)+'k';return c+Math.round(n)};
+
+/* ---------- numbering ---------- */
+const PFX={q:['Q',6],i:['INV',5],d:['DN',6]};
+const docNo=(k,n,abbr)=>(abbr??(S.settings.abbr||'ABC'))+'-'+PFX[k][0]+'-'+String(n).padStart(PFX[k][1],'0');
+const noOf=(k,r)=>docNo(k,r.n,r.abbr||undefined);
+const listOf=k=>k==='q'?S.quotes:k==='i'?S.invoices:S.notes;
+const nextNo=k=>listOf(k).reduce((m,r)=>Math.max(m,r.n||0),0)+1;
+
+/* ---------- totals & status ---------- */
+const lineAmt=l=>r2(num(l.qty)*num(l.price));
+function totals(r){const sub=r2((r.lines||[]).reduce((s,l)=>s+lineAmt(l),0));const rate=r.vat??S.settings.vat;const vat=r2(sub*rate/100);return{sub,vat,rate,total:r2(sub+vat)}}
+const qById=id=>S.quotes.find(q=>q.id===id);
+const iById=id=>S.invoices.find(q=>q.id===id);
+const dById=id=>S.notes.find(q=>q.id===id);
+function invQty(qid,lid,except){let t=0;for(const iv of S.invoices){if(iv.quoteId!==qid||iv.id===except)continue;for(const l of iv.lines)if(l.qline===lid)t+=num(l.qty)}return t}
+function qStatus(q){let any=false,all=q.lines.length>0;for(const l of q.lines){const v=invQty(q.id,l.id);if(v>EPS)any=true;if(v<num(l.qty)-EPS)all=false}if(any&&all)return'Invoiced';if(any)return'Partially Invoiced';return q.accepted?'Accepted':'Open'}
+const chip=s=>`<span class="chip ${esc(s.split(' ')[0])}">${esc(s)}</span>`;
+
+/* ---------- storage ---------- */
+const LS='smartledger.mobile.v1';
+const cloud={db:null,col:null,state:'local',dl:null,ready:false};
+let chain=Promise.resolve();
+function norm(j){const o={settings:{...DEF,...(j.settings||{})},quotes:[],invoices:[],notes:[]};
+  const L=l=>({id:String(l.id||uid()),type:l.type==='Service'?'Service':'Product',desc:String(l.desc??''),unit:String(l.unit??''),qty:num(l.qty),price:num(l.price),qline:l.qline??null});
+  for(const q of j.quotes||[])o.quotes.push({id:String(q.id),n:+q.n||0,abbr:q.abbr?String(q.abbr):'',client:String(q.client??''),date:String(q.date||today()),lines:(q.lines||[]).map(L),notes:String(q.notes??''),accepted:!!q.accepted,vat:q.vat??o.settings.vat,created:q.created||Date.now(),updated:q.updated||Date.now()});
+  for(const q of j.invoices||[])o.invoices.push({id:String(q.id),n:+q.n||0,abbr:q.abbr?String(q.abbr):'',quoteId:q.quoteId??null,client:String(q.client??''),date:String(q.date||today()),lines:(q.lines||[]).map(L),notes:String(q.notes??''),vat:q.vat??o.settings.vat,created:q.created||Date.now(),updated:q.updated||Date.now()});
+  for(const q of j.notes||[])o.notes.push({id:String(q.id),n:+q.n||0,abbr:q.abbr?String(q.abbr):'',invoiceId:q.invoiceId??null,client:String(q.client??''),date:String(q.date||today()),lines:(q.lines||[]).map(L),sig:okSig(q.sig),created:q.created||Date.now(),updated:q.updated||Date.now()});
+  o.settings.vat=num(o.settings.vat);return o}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function lsLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j)S=norm(j)}catch(e){}}
+const KEY={q:'q-',i:'i-',d:'d-'};
+function cloudWrite(id,body){if(!cloud.col)return;const b=JSON.parse(JSON.stringify(body));chain=chain.then(()=>cloud.col.doc(id).set(b)).catch(e=>cloudErr(e))}
+function cloudDel(id){if(!cloud.col)return;chain=chain.then(()=>cloud.col.doc(id).delete()).catch(e=>cloudErr(e))}
+function cloudErr(e){console.warn(e);if(e&&e.code==='quota_exceeded')toast('Your online storage is full. Export a backup in Settings.');else if(e&&(e.code==='revoked'||e.code==='not_granted')){cloud.col=null;cloud.state='warn';}}
+function saveRec(k,r){r.updated=Date.now();lsSave();cloudWrite(KEY[k]+r.id,{kind:k,...r});if(typeof fileDoc==='function'){fileDoc(k,r);writeData()}}
+function delRec(k,r){const L=listOf(k);const i=L.indexOf(r);if(i>=0)L.splice(i,1);lsSave();cloudDel(KEY[k]+r.id);unfileDoc(k,r);writeData()}
+function saveSettings(){lsSave();cloudWrite('settings',{kind:'s',...S.settings});if(typeof writeData==='function')writeData()}
+function pushAll(){saveSettings();for(const k of['q','i','d'])for(const r of listOf(k))cloudWrite(KEY[k]+r.id,{kind:k,...r})}
+
+async function initCloud(){
+  if(typeof window.claude?.use!=='function'){cloud.ready=true;cloud.state='local';return}
+  claude.use('downloads').then(d=>{cloud.dl=d}).catch(()=>{});
+  const timer=new Promise(r=>setTimeout(()=>r('timeout'),12000));
+  const go=(async()=>{
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user)return'none';
+    const id=await user.id();if(!id)return'none';
+    const col=db.collection('data/users/'+id);
+    const parts=await Promise.all([col.doc('settings').get(),...['q','i','d'].map(k=>col.where('kind','==',k).limit(1000).get())]);
+    return{col,parts};
+  })().catch(e=>{console.warn(e);return'error'});
+  const res=await Promise.race([go,timer]);
+  if(typeof res==='string'){cloud.state=res==='none'?'local':'warn';cloud.ready=true;return}
+  const [st,...qs]=res.parts;
+  const cached=st.metadata.fromCache||qs.some(s=>s.metadata.fromCache);
+  const empty=!st.exists&&qs.every(s=>s.empty);
+  if(empty&&cached){cloud.state='warn';cloud.ready=true;return}
+  cloud.col=res.col;cloud.state='ok';
+  if(empty){if(S.quotes.length||S.invoices.length||S.notes.length||S.settings.name)pushAll()}
+  else{
+    const j={settings:st.exists?{...st.data()}:S.settings,quotes:[],invoices:[],notes:[]};
+    const tgt={q:j.quotes,i:j.invoices,d:j.notes};
+    ['q','i','d'].forEach((k,x)=>{for(const d of qs[x].docs)tgt[k].push({...d.data()})});
+    delete j.settings.kind;S=norm(j);lsSave();
+  }
+  cloud.ready=true;
+}
+
+/* ---------- ui helpers ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2800)}
+function ask(title,msg,ok='OK',danger=false,cancel='Cancel'){return new Promise(res=>{const d=$('#dlg');$('#dlgT').textContent=title;$('#dlgM').textContent=msg;const y=$('#dlgYes'),n=$('#dlgNo');y.textContent=ok;n.textContent=cancel;n.hidden=cancel===null;y.className='btn '+(danger?'pri danger':'pri');if(danger)y.style.cssText='background:var(--red);border-color:var(--red);color:#fff';else y.style.cssText='';d.hidden=false;y.focus();const done=v=>{d.hidden=true;y.onclick=n.onclick=null;res(v)};y.onclick=()=>done(true);n.onclick=()=>done(false)})}
+const tell=(t,m)=>ask(t,m,'OK',false,null);
+const I={sign:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-4 5-9 7-9s-1 9 2 9 3-5 5-5 2 3 4 3"/><path d="M3 21h18"/></svg>',back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+pdf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
+share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>'};
+
+/* ---------- PDF + canvas painter ---------- */
+const WIN={0x20AC:128,0x2026:133,0x2018:145,0x2019:146,0x201C:147,0x201D:148,0x2022:149,0x2013:150,0x2014:151};
+function enc(s){let o='';for(const ch of String(s)){let c=ch.codePointAt(0);if(WIN[c])c=WIN[c];else if(c===9||c===10||c===13)c=32;else if(c<32||c>255||(c>=127&&c<160))c=63;o+=String.fromCharCode(c)}return o}
+function tw(s,f,size){const t=f==='b'?HB:HW;let w=0;const e=enc(s);for(let i=0;i<e.length;i++)w+=t[e.charCodeAt(i)-32]||556;return w*size/1000}
+function wrap(text,f,size,maxW){const out=[];for(const para of String(text??'').split(/\r?\n/)){if(!para.trim()){out.push('');continue}let line='';for(let word of para.split(/\s+/).filter(Boolean)){while(tw(word,f,size)>maxW){let k=word.length;while(k>1&&tw(word.slice(0,k),f,size)>maxW)k--;if(line){out.push(line);line=''}out.push(word.slice(0,k));word=word.slice(k)}const t=line?line+' '+word:word;if(tw(t,f,size)>maxW){out.push(line);line=word}else line=t}out.push(line)}while(out.length&&out[out.length-1]==='')out.pop();return out}
+const hex=h=>{h=h.replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');return[0,2,4].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(' ')};
+const PW=595,PH=842;
+class PdfPainter{constructor(){this.pages=[];this.c=null}
+ page(){this.c=[];this.pages.push(this.c)}
+ text(x,y,s,o={}){const f=o.f||'r',sz=o.size||9;if(o.align==='r')x-=tw(s,f,sz);else if(o.align==='c')x-=tw(s,f,sz)/2;const e=enc(s).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');this.c.push(`BT /${f==='b'?'F2':f==='i'?'F3':'F1'} ${sz} Tf ${hex(o.color||'#1a1a1a')} rg ${x.toFixed(2)} ${(PH-y).toFixed(2)} Td (${e}) Tj ET`)}
+ rect(x,y,w,h,col){this.c.push(`${hex(col)} rg ${x.toFixed(2)} ${(PH-y-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`)}
+ line(x1,y1,x2,y2,col,lw=.6){this.c.push(`${hex(col)} RG ${lw} w ${x1.toFixed(2)} ${(PH-y1).toFixed(2)} m ${x2.toFixed(2)} ${(PH-y2).toFixed(2)} l S`)}
+ image(x,y,w,h,id='logo'){if(!(this.imgs||{})[id])return;this.c.push(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${(PH-y-h).toFixed(2)} cm /Im_${id} Do Q`)}
+ build(title){const objs=[];const add=s=>{objs.push(s);return objs.length};
+  const cat=add(''),pages=add('');const f1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');const f2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');const f3=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>');
+  const ims=Object.entries(this.imgs||{}).filter(e=>e[1]).map(([id,m])=>`/Im_${id} ${add(`<< /Type /XObject /Subtype /Image /Width ${m.w} /Height ${m.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${m.bin.length} >>\nstream\n${m.bin}\nendstream`)} 0 R`).join(' ');
+  const kids=[];for(const p of this.pages){const content=p.join('\n');const c=add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);kids.push(add(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R >>${ims?` /XObject << ${ims} >>`:''} >> /Contents ${c} 0 R >>`))}
+  objs[cat-1]=`<< /Type /Catalog /Pages ${pages} 0 R >>`;objs[pages-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+  const info=add(`<< /Title (${enc(title).replace(/[\\()]/g,m=>'\\'+m)}) /Producer (SmartLedger) >>`);
+  let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const off=[];objs.forEach((o,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const x=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R /Info ${info} 0 R >>\nstartxref\n${x}\n%%EOF`;
+  const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u}}
+class CanvasPainter{constructor(sc){this.sc=sc;this.canvases=[]}
+ page(){const c=document.createElement('canvas');c.width=PW*this.sc;c.height=PH*this.sc;const x=c.getContext('2d');x.scale(this.sc,this.sc);x.fillStyle='#fff';x.fillRect(0,0,PW,PH);x.textBaseline='alphabetic';this.x=x;this.canvases.push(c)}
+ text(x,y,s,o={}){const f=o.f||'r',sz=o.size||9;if(o.align==='r')x-=tw(s,f,sz);else if(o.align==='c')x-=tw(s,f,sz)/2;const c=this.x;c.font=(f==='b'?'bold ':f==='i'?'italic ':'')+sz+'px Helvetica, Arial, "Liberation Sans", sans-serif';c.fillStyle=o.color||'#1a1a1a';c.fillText(String(s),x,y)}
+ rect(x,y,w,h,col){this.x.fillStyle=col;this.x.fillRect(x,y,w,h)}
+ line(x1,y1,x2,y2,col,lw=.6){const c=this.x;c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}
+ image(x,y,w,h,id='logo'){const im=id==='logo'?logoImg:id==='sig'&&this.sig?imgFor(this.sig):null;if(!im)return;if(im.complete&&im.naturalWidth)this.x.drawImage(im,x,y,w,h);else(this.pending=this.pending||[]).push(im)}}
+let logoImg=null;
+function setLogoImg(){logoImg=null;if(S.settings.logo){logoImg=new Image();logoImg.src=S.settings.logo}}
+
+const NAVY='#1e3a5f',GREY='#7b8794',DARK='#1a1a1a',HAIR='#dde2e8';
+function layout(P,k,r){
+  const st=S.settings,M=50,R=PW-M,BOTTOM=PH-76;
+  const t=k==='d'?null:totals(r);
+  const title={q:'QUOTE',i:'INVOICE',d:'DELIVERY NOTE'}[k];
+  const no=noOf(k,r);
+  let y;
+  const head=()=>{P.page();
+    let lh=0;if(st.logo&&st.logoW){const s=Math.min(160/st.logoW,46/st.logoH);const w=st.logoW*s,h=st.logoH*s;P.image(M,44,w,h);lh=h}
+    else{P.rect(M,48,10,26,NAVY);P.text(M+16,70,st.abbr||'',{f:'b',size:16,color:NAVY});lh=30}
+    P.text(M,Math.max(110,44+lh+20),st.name||'',{f:'b',size:12,color:DARK});
+    P.text(R,70,title,{f:'b',size:k==='d'?19:22,color:NAVY,align:'r'});
+    P.text(R,84,no,{size:8,color:GREY,align:'r'});
+    y=Math.max(124,44+lh+34);P.line(M,y,R,y,NAVY,1.4);y+=22};
+  head();
+  /* party + meta */
+  const pl={q:'PREPARED FOR',i:'BILLED TO',d:'DELIVER TO'}[k];
+  P.text(M,y,pl,{size:6.8,color:GREY});
+  const cl=wrap(r.client||'-','b',10,250).slice(0,3);cl.forEach((s,i)=>P.text(M,y+15+i*13,s,{f:'b',size:10}));
+  const meta=[['DATE',niceDate(r.date)]];
+  if(k==='q')meta.push(['QUOTE NO.',no]);
+  if(k==='i'){meta.push(['INVOICE NO.',no]);const q=qById(r.quoteId);if(q)meta.push(['QUOTE REF.',noOf('q',q)])}
+  if(k==='d'){meta.push(['DELIVERY NOTE NO.',no]);const iv=iById(r.invoiceId);if(iv)meta.push(['INVOICE REF.',noOf('i',iv)])}
+  meta.forEach((m,i)=>{P.text(R-110,y+i*14,m[0],{size:6.8,color:GREY,align:'r'});P.text(R,y+i*14,m[1],{size:8.6,align:'r',f:i===0?'b':'r'})});
+  y=Math.max(y+15+cl.length*13,y+meta.length*14)+20;
+  /* table */
+  const priced=k!=='d';
+  const C=priced?{d:M,dw:250,u:310,q:378,p:458,a:R}:{d:M,dw:330,u:400,q:R};
+  const th=()=>{P.text(C.d,y,'DESCRIPTION',{size:6.8,color:GREY});P.text(C.u,y,'UNIT',{size:6.8,color:GREY});P.text(C.q,y,'QTY',{size:6.8,color:GREY,align:'r'});if(priced){P.text(C.p,y,'UNIT PRICE',{size:6.8,color:GREY,align:'r'});P.text(C.a,y,'AMOUNT',{size:6.8,color:GREY,align:'r'})}y+=7;P.line(M,y,R,y,'#3a4656',.8);y+=14};
+  th();
+  for(const l of r.lines){const d=wrap(l.desc||'','r',8.5,C.dw);if(!d.length)d.push('');const h=d.length*11+9;
+    if(y+h>BOTTOM){P.text(R,PH-30,'Continued on next page',{size:7,color:GREY,align:'r',f:'i'});head();th()}
+    d.forEach((s,i)=>P.text(C.d,y+i*11,s,{size:8.5}));
+    P.text(C.u,y,(l.unit||'').slice(0,10),{size:8.5,color:'#555'});P.text(C.q,y,qfmt(l.qty),{size:8.5,align:'r'});
+    if(priced){P.text(C.p,y,money(l.price),{size:8.5,align:'r'});P.text(C.a,y,money(lineAmt(l)),{size:8.5,align:'r'})}
+    y+=(d.length-1)*11+8;P.line(M,y,R,y,HAIR,.5);y+=15}
+  const need=h=>{if(y+h>BOTTOM){head();}};
+  if(priced){need(70);y+=4;const lx=R-118;
+    P.text(lx,y,'Subtotal',{size:8.5,color:GREY,align:'r'});P.text(R,y,money(t.sub),{size:8.5,align:'r'});y+=16;
+    P.text(lx,y,`VAT (${qfmt(t.rate)}%)`,{size:8.5,color:GREY,align:'r'});P.text(R,y,money(t.vat),{size:8.5,align:'r'});y+=9;
+    P.line(R-200,y,R,y,'#3a4656',.8);y+=16;P.text(lx,y,'TOTAL',{f:'b',size:9.5,align:'r'});P.text(R,y,money(t.total),{f:'b',size:12,color:NAVY,align:'r'});y+=26}
+  else y+=6;
+  if(r.notes&&r.notes.trim()&&k!=='d'){const nl=wrap(r.notes,'r',8,R-M);need(30+nl.length*11);
+    P.text(M,y,k==='q'?'NOTES & TERMS':'NOTES',{size:6.8,color:GREY});y+=6;P.line(M,y,R,y,HAIR,.5);y+=14;
+    nl.forEach(s=>{if(y>BOTTOM){head()}P.text(M,y,s,{size:8,color:'#444'});y+=11});y+=12}
+  if(k==='d'){const sg=r.sig&&r.sig.img?r.sig:null;need(sg?124:110);P.text(M,y,'PROOF OF DELIVERY',{size:6.8,color:GREY});y+=6;P.line(M,y,R,y,HAIR,.5);y+=48;
+    if(sg){const fit=wrap(sg.name||'','r',9.5,150)[0]||'';P.text(M,y-7,fit,{size:9.5});
+      const s=Math.min(150/sg.w,40/sg.h),iw=sg.w*s,ih=sg.h*s;P.image(M+170+(150-iw)/2,y-3-ih,iw,ih,'sig');
+      P.text(M+340,y-7,sigDay(sg),{size:9.5})}
+    const cols=[[M,M+150,'RECEIVED BY (NAME)'],[M+170,M+320,'SIGNATURE'],[M+340,R,'DATE RECEIVED']];
+    cols.forEach(c=>{P.line(c[0],y,c[1],y,'#3a4656',.7);P.text(c[0],y+12,c[2],{size:6.8,color:GREY})});y+=36;
+    if(sg){P.text(M,y-4,'Signed on screen on '+sigWhen(sg)+'.',{f:'i',size:7,color:GREY});y+=10}}
+  const FOOT=PH-56;
+  if(k==='i'){const bl=st.bank&&st.bank.trim()?wrap(st.bank,'r',8.5,270):[];const h=Math.max(86,40+bl.length*12);const by=FOOT-14-h;
+    if(y>by-10)head();
+    P.rect(M,by,R-M,h,'#f1f3f6');P.rect(M,by,3,h,NAVY);P.text(M+16,by+18,'PAYMENT DETAILS',{size:6.8,color:GREY});
+    bl.forEach((s,i)=>P.text(M+16,by+34+i*12,s,{size:8.5,color:'#222'}));
+    P.text(R-14,by+18,'AMOUNT DUE',{size:6.8,color:GREY,align:'r'});P.text(R-14,by+37,money(t.total),{f:'b',size:13,color:NAVY,align:'r'});
+    P.text(R-14,by+58,'PAYMENT REFERENCE',{size:6.8,color:GREY,align:'r'});P.text(R-14,by+72,no,{f:'b',size:9,align:'r'})}
+  else if(y>FOOT-10)head();
+  P.line(M,FOOT,R,FOOT,HAIR,.5);P.text(PW/2,FOOT+15,'Thank you for your business.',{f:'i',size:7.5,color:GREY,align:'c'});
+  const n=(P.pages||P.canvases).length;
+  if(n>1&&P instanceof PdfPainter)P.pages.forEach((p,i)=>{P.c=p;P.text(PW/2,PH-30,`Page ${i+1} of ${n}`,{size:7,color:GREY,align:'c'})});
+}
+function logoBin(){const s=S.settings.logo;if(!s||!s.startsWith('data:image/jpeg;base64,'))return null;return{bin:atob(s.split(',')[1]),w:S.settings.logoW,h:S.settings.logoH}}
+function makePdf(k,r){const P=new PdfPainter();P.imgs={logo:logoBin(),sig:k==='d'?sigBin(r.sig):null};layout(P,k,r);return P.build(noOf(k,r))}
+function fileName(k,r){return (noOf(k,r)+' '+(r.client||'')).trim().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').slice(0,80)+'.pdf'}
+function preview(k,r,box){const sc=Math.min(3,Math.max(1.5,(window.devicePixelRatio||1)*Math.max(1,(box.clientWidth||360)/PW)));const P=new CanvasPainter(sc);if(k==='d'&&r.sig)P.sig=r.sig.img;layout(P,k,r);box.replaceChildren(...P.canvases);if(P.pending&&!box._re){box._re=1;Promise.all(P.pending.map(i=>new Promise(f=>{i.onload=i.onerror=f}))).then(()=>{if(document.body.contains(box))preview(k,r,box)})}else box._re=0;P.canvases.forEach((c,i)=>c.setAttribute('aria-label',`${noOf(k,r)} page ${i+1}`))}
+
+/* ---------- storage check and backups ---------- */
+const STORE_OK=(()=>{try{const k=LS+'.t';localStorage.setItem(k,'1');localStorage.removeItem(k);return true}catch(e){return false}})();
+const BK_KEY=LS+'.bk';
+const lastBackup=()=>+lsGet(BK_KEY)||0;
+const lastChange=()=>Math.max(0,...['q','i','d'].flatMap(k=>listOf(k).map(r=>r.updated||0)));
+async function backupNow(){const name=`SmartLedger backup ${today()}.json`,data=snapOf()[1];
+  const f=new File([data],name,{type:'application/json'});
+  if(!inArt&&navigator.canShare){let ok=false;try{ok=navigator.canShare({files:[f]})}catch(e){}
+    if(ok){try{await navigator.share({files:[f],title:name});lsSet(BK_KEY,String(Date.now()));toast('Backup saved');render();return}catch(e){if(e&&e.name==='AbortError')return}}}
+  await saveFile(name,data,'application/json');if(!inArt){lsSet(BK_KEY,String(Date.now()));render()}}
+let onImported=null;
+
+/* ---------- files ---------- */
+const canShareFiles=(()=>{try{return typeof window.claude?.use!=='function'&&!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]})}catch(e){return false}})();
+async function saveFile(name,data,mime){
+  const blob=new Blob([data],{type:mime});
+  if(cloud.dl){try{const r=await cloud.dl.save({filename:name,data:blob});if(r&&r.status==='saved')toast('Saved '+name)}catch(e){if(e&&e.code==='declined')return;if(e&&e.code==='host_unavailable')tell('Can’t save here','This app can’t save files. Open SmartLedger in your phone’s browser to save it.');else if(e&&e.code==='rate_limited')toast('Please wait a moment and try again');else toast('The file could not be saved')}return}
+  if(inArt){tell('Can’t save here','Saving files isn’t available in this view. Open SmartLedger in your phone’s browser to save it.');return}
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);toast('Saved '+name);
+}
+async function shareFile(name,data,mime){const f=new File([data],name,{type:mime});try{await navigator.share({files:[f],title:name})}catch(e){if(e&&e.name!=='AbortError')saveFile(name,data,mime)}}
+
+/* ---------- phone folder (File System Access, Android Chrome) ---------- */
+const FS={ok:false,dir:null,name:'',need:false,supported:!inArt&&typeof window.showDirectoryPicker==='function'&&window.isSecureContext!==false};
+const FILED_KEY=LS+'.filed';let FILED={};try{FILED=JSON.parse(localStorage.getItem(FILED_KEY)||'{}')}catch(e){}
+const saveFiled=()=>{try{localStorage.setItem(FILED_KEY,JSON.stringify(FILED))}catch(e){}};
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('smartledger-mobile',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function kvGet(k){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error)})}
+async function kvSet(k,v){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+const FOLDERS={q:'Quotes',i:'Invoices',d:'Delivery Notes'};
+const pathFor=(k,r)=>k==='q'?['Quotes',String(r.date||today()).slice(0,4)]:[FOLDERS[k]];
+const pdfName=(k,r)=>fileName(k,r);
+async function sub(parts){let d=FS.dir;for(const p of parts)d=await d.getDirectoryHandle(p,{create:true});return d}
+async function writeTo(parts,name,data){const d=await sub(parts);const f=await d.getFileHandle(name,{create:true});const w=await f.createWritable();await w.write(data);await w.close()}
+let fsChain=Promise.resolve();
+const fsQueue=fn=>{fsChain=fsChain.then(fn).catch(e=>{console.warn(e);if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')){FS.ok=false;FS.need=true;toast('SmartLedger lost access to your folder. Reconnect it in Settings.')}else toast('A file could not be written to your folder')});return fsChain};
+function fileDoc(k,r){if(!FS.ok)return;const key=k+'-'+r.id;fsQueue(async()=>{const parts=pathFor(k,r),name=pdfName(k,r);const old=FILED[key];
+  await writeTo(parts,name,makePdf(k,r));
+  if(old&&(old.n!==name||old.p.join('/')!==parts.join('/'))){try{(await sub(old.p)).removeEntry(old.n)}catch(e){}}
+  FILED[key]={p:parts,n:name,at:r.updated||Date.now()};saveFiled()})}
+function unfileDoc(k,r){const key=k+'-'+r.id;const old=FILED[key];if(!old)return;delete FILED[key];saveFiled();if(FS.ok)fsQueue(async()=>{try{(await sub(old.p)).removeEntry(old.n)}catch(e){}})}
+/* The folder is the master copy: Data/business_data.json is written on every change,
+   read back whenever the folder is (re)connected, and never overwritten without a copy in Data/Backups. */
+const FSYNC_KEY=LS+'.fsync',BKDAY_KEY=LS+'.bkday';
+const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const recCount=o=>o.quotes.length+o.invoices.length+o.notes.length;
+const recDesc=o=>`${o.quotes.length} quote${o.quotes.length===1?'':'s'}, ${o.invoices.length} invoice${o.invoices.length===1?'':'s'} and ${o.notes.length} delivery note${o.notes.length===1?'':'s'}`;
+const sameData=(a,b)=>JSON.stringify([a.settings,a.quotes,a.invoices,a.notes])===JSON.stringify([b.settings,b.quotes,b.invoices,b.notes]);
+function snapOf(){const saved=new Date().toISOString();return[saved,JSON.stringify({app:'SmartLedger',version:1,saved,...S},null,1)]}
+const stampName=()=>{const d=new Date();return dstr(d)+' '+p2(d.getHours())+p2(d.getMinutes())+p2(d.getSeconds())};
+const whenSaved=v=>{const d=new Date(v);return isNaN(d)?'at an unknown time':'on '+niceDate(dstr(d))+' at '+p2(d.getHours())+':'+p2(d.getMinutes())};
+async function readText(dir,parts,name){let d=dir;for(const p of parts)d=await d.getDirectoryHandle(p);return await(await(await d.getFileHandle(name)).getFile()).text()}
+function parseData(t){const j=JSON.parse(t);if(!j||!Array.isArray(j.quotes)||!Array.isArray(j.invoices))throw new Error('not SmartLedger data');return{data:norm(j),saved:String(j.saved||'')}}
+async function readFolderData(dir){let t;try{t=await readText(dir||FS.dir,['Data'],'business_data.json')}catch(e){return{state:'none'}}
+  try{return{state:'ok',text:t,...parseData(t)}}catch(e){return{state:'bad',text:t}}}
+async function backupDir(){return sub(['Data','Backups'])}
+async function backupNames(){const d=await backupDir();const n=[];for await(const [k,h] of d.entries())if(h.kind==='file'&&/\.json$/i.test(k))n.push(k);return n.sort().reverse()}
+async function keepCopy(label,text){try{await writeTo(['Data','Backups'],`${stampName()} ${label}.json`,text)}catch(e){console.warn(e)}}
+async function newestGoodBackup(){try{const d=await backupDir();for(const n of await backupNames()){try{const r=parseData(await(await(await d.getFileHandle(n)).getFile()).text());if(recCount(r.data))return{name:n,...r}}catch(e){}}}catch(e){}return null}
+async function pruneBackups(){try{const d=await backupDir();const n=await backupNames();for(const k of n.slice(40))await d.removeEntry(k)}catch(e){}}
+function useData(d){S=d;setLogoImg();lsSave();if(cloud.col)pushAll()}
+/* Decide what goes in the folder when it is (re)connected, or when it changed behind SmartLedger's back. */
+async function reconcile(){
+  const r=await readFolderData(),have=recCount(S);
+  if(r.state==='bad'){
+    await keepCopy('damaged data file',r.text);
+    const b=await newestGoodBackup();
+    if(b&&(!have||await ask('The data file could not be read',`The data file in “${FS.name}” is damaged. A copy of it is in Data/Backups. The newest good backup there has ${recDesc(b.data)}. Load it? This replaces what is on this phone now (${recDesc(S)}).`,'Load backup',false,'Keep phone records'))){useData(b.data);toast('Loaded '+recDesc(b.data))}
+    else if(!have)tell('The data file could not be read',`The data file in “${FS.name}” is damaged. A copy of it is in Data/Backups and no good backup was found. If you have a backup file, restore it in Settings.`);
+    await writeDataFile();return'wrote'}
+  if(r.state==='ok'&&recCount(r.data)&&!sameData(r.data,S)){
+    if(!have){useData(r.data);lsSet(FSYNC_KEY,r.saved);toast(`Loaded ${recDesc(r.data)} from “${FS.name}”`);return'loaded'}
+    if(r.saved!==lsGet(FSYNC_KEY)){
+      const load=await ask('Records found in this folder',`“${FS.name}” has ${recDesc(r.data)}, saved ${whenSaved(r.saved)}. SmartLedger on this phone has ${recDesc(S)}. Which should it use? The other set is kept as a copy in Data/Backups, so nothing is lost.`,'Use folder records',false,'Keep phone records');
+      if(load){await keepCopy('phone records',snapOf()[1]);useData(r.data);lsSet(FSYNC_KEY,r.saved);toast('Loaded '+recDesc(r.data));return'loaded'}
+      await keepCopy('folder records replaced',r.text)}
+  }
+  await writeDataFile();return'wrote'}
+async function writeDataFile(){const[saved,txt]=snapOf();await writeTo(['Data'],'business_data.json',txt);lsSet(FSYNC_KEY,saved)}
+let dataT;function writeData(){if(!FS.ok)return;clearTimeout(dataT);dataT=setTimeout(()=>fsQueue(writeDataNow),700)}
+async function writeDataNow(){if(!FS.ok)return;
+  const r=await readFolderData();
+  if(r.state==='bad'||(r.state==='ok'&&r.saved!==lsGet(FSYNC_KEY)&&!sameData(r.data,S)))await reconcile();
+  else if(r.state==='ok'&&lsGet(BKDAY_KEY)!==today()){await keepCopy('start of day',r.text);lsSet(BKDAY_KEY,today());pruneBackups()}
+  await writeDataFile()}
+function syncFolder(force){if(!FS.ok)return 0;let n=0;for(const k of['q','i','d'])for(const r of listOf(k)){const f=FILED[k+'-'+r.id];if(force||!f||f.at<(r.updated||0)||f.n!==pdfName(k,r)){fileDoc(k,r);n++}}writeData();return n}
+async function makeTree(){for(const p of[['Quotes',String(new Date().getFullYear())],['Invoices'],['Delivery Notes'],['Data','Backups']])await sub(p)}
+async function connected(){await fsQueue(reconcile);const n=syncFolder();if(view)render();return n}
+async function fsInit(){if(!FS.supported)return;try{const h=await kvGet('dir');if(!h)return;FS.dir=h;FS.name=h.name;const p=await h.queryPermission({mode:'readwrite'});if(p==='granted'){FS.ok=true;await connected()}else FS.need=true}catch(e){console.warn(e)}}
+async function fsReconnect(){if(!FS.dir)return fsPick();try{const p=await FS.dir.requestPermission({mode:'readwrite'});if(p==='granted'){FS.ok=true;FS.need=false;const n=await connected();toast('Folder reconnected'+(n?` · saving ${n} document${n===1?'':'s'}`:''));render()}}catch(e){fsPick()}}
+/* mode 'existing': the person says the folder already holds their SmartLedger records */
+async function fsPick(mode){
+  let h;try{h=await window.showDirectoryPicker({id:'smartledger',mode:'readwrite',startIn:'documents'})}catch(e){if(e&&e.name!=='AbortError')tell('Folder not available',"This browser didn't allow SmartLedger to use that folder. Try creating a new folder inside Documents, open it, then tap Use this folder.");return false}
+  let r=await readFolderData(h);
+  if(r.state==='none'){try{const inner=await h.getDirectoryHandle('SmartLedger');const r2=await readFolderData(inner);if(r2.state!=='none'){h=inner;r=r2}}catch(e){}}
+  if(mode==='existing'&&r.state==='none'&&!await ask('No SmartLedger records in this folder',`“${h.name}” has no SmartLedger data file (Data/business_data.json). Pick the folder you used before (it holds Quotes, Invoices, Delivery Notes and Data), or start a new SmartLedger folder here.`,'Start new folder here',false,'Pick again'))return false;
+  if(FS.ok&&FS.dir)try{if(await FS.dir.isSameEntry(h))return true}catch(e){}
+  FS.dir=h;FS.name=h.name;FS.ok=true;FS.need=false;FILED={};saveFiled();
+  try{await kvSet('dir',h)}catch(e){}
+  try{await makeTree()}catch(e){FS.ok=false;tell('Folder not available','SmartLedger could not create its folders there. Pick or create another folder.');return false}
+  if(r.state==='ok'&&r.saved!==lsGet(FSYNC_KEY))lsSet(FSYNC_KEY,'');
+  const n=await connected();toast(`Using folder “${h.name}”`+(n?` · saving ${n} document${n===1?'':'s'}`:''));return true}
+const whereSaved=(k,r)=>{const f=FILED[k+'-'+r.id];return FS.ok&&f?`${FS.name}/${f.p.join('/')}/${f.n}`:''};
+
+/* ---------- client signature (delivery notes) ---------- */
+const p2=n=>String(n).padStart(2,'0');
+const sigDay=s=>{const d=new Date(s&&s.at);return isNaN(d)?'':niceDate(`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`)};
+const sigWhen=s=>{const d=new Date(s&&s.at);return isNaN(d)?'':sigDay(s)+' at '+p2(d.getHours())+':'+p2(d.getMinutes())};
+function sigBin(s){if(!s||!/^data:image\/jpeg;base64,/.test(s.img||''))return null;try{return{bin:atob(s.img.split(',')[1]),w:s.w,h:s.h}}catch(e){return null}}
+const okSig=s=>s&&typeof s==='object'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(s.img||''))&&+s.w>0&&+s.h>0?{img:String(s.img),w:+s.w,h:+s.h,name:String(s.name??''),at:String(s.at??'')}:undefined;
+const IMGC={};const imgFor=src=>{let i=IMGC[src];if(!i){i=new Image();i.src=src;IMGC[src]=i}return i};
+function openSign(id){
+  const d=dById(id);if(!d){closeSheet();return}
+  const strokes=[];let cur=null;
+  const okLabel=canShareFiles?'Save and share':'Save signature';
+  showSheet(hdr('Client signature',noOf('d',d))+`<main>
+   <p style="margin-top:0">Hand the phone to the client to check the items, then sign.</p>
+   <div class="card" style="margin-bottom:14px;padding:12px 14px"><div class="note" style="margin-bottom:6px">Items delivered</div>${d.lines.map(l=>`<div style="display:flex;gap:10px;padding:4px 0;border-top:1px solid var(--line)"><div style="flex:1;overflow-wrap:anywhere">${esc(l.desc)}</div><b style="white-space:nowrap">${esc(qfmt(l.qty))} ${esc(l.unit)}</b></div>`).join('')}</div>
+   <label class="f"><span>Received by (name)</span><input type="text" id="gN" autocomplete="off" placeholder="Client’s full name"></label>
+   <div class="note" style="margin:2px 0 6px">Sign with your finger in the box</div>
+   <div class="sigbox"><canvas id="gC" aria-label="Signature pad"></canvas><div class="sigline"></div><span class="sighint" id="gH">Sign here</span></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="note">Date: ${esc(niceDate(today()))}</span><button class="btn" type="button" id="gX" style="min-height:40px">Clear</button></div>
+  </main><div class="bar"><button class="btn" type="button" id="gCancel">Cancel</button><button class="btn pri" type="button" id="gOk" disabled>${okLabel}</button></div>`,()=>openDetail('d',id));
+  const cv=$('#gC'),nm=$('#gN'),ok=$('#gOk');let W=1,H=1,dpr=1;
+  const pen=c=>{c.lineCap='round';c.lineJoin='round';c.strokeStyle='#10213a'};
+  const draw=()=>{const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);pen(c);c.lineWidth=2.6;
+    for(const s of strokes){c.beginPath();s.forEach((p,i)=>{const x=p[0]*W,y=p[1]*H;i?c.lineTo(x,y):c.moveTo(x,y)});if(s.length===1){c.lineTo(s[0][0]*W+.1,s[0][1]*H)}c.stroke()}};
+  const size=()=>{const r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);dpr=window.devicePixelRatio||1;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);draw()};
+  const upd=()=>{ok.disabled=!(strokes.length&&nm.value.trim());$('#gH').hidden=!!strokes.length};
+  const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/W,(e.clientY-r.top)/H]};
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}cur=[pt(e)];strokes.push(cur);draw();upd()});
+  cv.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const x of (ev.length?ev:[e]))cur.push(pt(x));draw()});
+  const end=()=>{cur=null;upd()};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+  nm.oninput=upd;$('#gX').onclick=()=>{strokes.length=0;cur=null;draw();upd()};
+  $('#gCancel').onclick=()=>openDetail('d',id);
+  const onRs=()=>{if(!document.body.contains(cv)){window.removeEventListener('resize',onRs);return}size()};window.addEventListener('resize',onRs);
+  requestAnimationFrame(size);
+  const exportSig=()=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of strokes)for(const p of s){const x=p[0]*W,y=p[1]*H;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+    const pad=8;x0-=pad;y0-=pad;x1+=pad;y1+=pad;const bw=x1-x0,bh=y1-y0;const sc=Math.min(3,700/bw,300/bh);
+    const o=document.createElement('canvas');o.width=Math.max(1,Math.round(bw*sc));o.height=Math.max(1,Math.round(bh*sc));const c=o.getContext('2d');
+    c.fillStyle='#fff';c.fillRect(0,0,o.width,o.height);c.setTransform(sc,0,0,sc,-x0*sc,-y0*sc);pen(c);c.lineWidth=2.6;
+    for(const s of strokes){c.beginPath();s.forEach((p,i)=>{const x=p[0]*W,y=p[1]*H;i?c.lineTo(x,y):c.moveTo(x,y)});if(s.length===1)c.lineTo(s[0][0]*W+.1,s[0][1]*H);c.stroke()}
+    return{img:o.toDataURL('image/jpeg',.85),w:o.width,h:o.height}};
+  ok.onclick=()=>{if(ok.disabled)return;const ex=exportSig();if(!ex.img.startsWith('data:image/jpeg'))return tell('Signature not saved','This browser could not save the signature. Try again in Chrome.');
+    d.sig={...ex,name:nm.value.trim(),at:new Date().toISOString()};saveRec('d',d);
+    const pdf=makePdf('d',d),fn=fileName('d',d);
+    if(canShareFiles)shareFile(fn,pdf,'application/pdf');else if(!FS.ok)saveFile(fn,pdf,'application/pdf');
+    toast('Signed by '+d.sig.name);openDetail('d',id)};
+}
+
+/* ---------- router ---------- */
+const VIEWS=['dashboard','quotes','invoices','delivery','company'];
+const TITLES={dashboard:'Dashboard',quotes:'Quotes',invoices:'Invoices',delivery:'Delivery notes',company:'Settings'};
+let view='dashboard';
+function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'dashboard';render()}
+function go(v){if(location.hash.slice(1)===v)route();else location.hash=v}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){go(b.dataset.v);window.scrollTo(0,0)}});
+window.addEventListener('hashchange',route);
+$('#newBtn').onclick=()=>openEditor('q',null);
+
+const UI={period:'month',gran:'monthly',showQ:true,showI:true,search:{quotes:'',invoices:'',delivery:''}};
+try{Object.assign(UI,JSON.parse(localStorage.getItem(LS+'.ui')||'{}'))}catch(e){}
+const saveUI=()=>{try{localStorage.setItem(LS+'.ui',JSON.stringify({period:UI.period,gran:UI.gran,showQ:UI.showQ,showI:UI.showI}))}catch(e){}};
+
+function render(){
+  for(const b of document.querySelectorAll('#tabs button')){if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+  $('#title').textContent=TITLES[view];$('#newBtn').classList.toggle('hide',view!=='quotes'||!cloud.ready);
+  const v=$('#view');v.onclick=null;
+  if(!cloud.ready){v.innerHTML='<div class="empty"><h2>Opening your ledger</h2><p>Loading your saved quotes and invoices…</p></div>';return}
+  ({dashboard:rDash,quotes:rQuotes,invoices:rInvoices,delivery:rNotes,company:rSettings})[view](v);
+}
+
+/* ---------- dashboard ---------- */
+const PERIODS=[['today','Today'],['week','This week'],['month','This month'],['year','This year'],['all','All time']];
+function range(p){const n=new Date();const e=dstr(n);if(p==='today')return[e,e];if(p==='week'){const d=new Date(n);d.setDate(d.getDate()-((d.getDay()+6)%7));return[dstr(d),e]}if(p==='month')return[dstr(new Date(n.getFullYear(),n.getMonth(),1)),e];if(p==='year')return[n.getFullYear()+'-01-01',e];return['0000-01-01','9999-12-31']}
+function rDash(v){
+  const[a,b]=range(UI.period);const inR=d=>d>=a&&d<=b;
+  const qs=S.quotes.filter(q=>inR(q.date)),ivs=S.invoices.filter(i=>inR(i.date));
+  const st=qs.map(q=>[q,qStatus(q)]);
+  const open=st.filter(x=>x[1]==='Open'),proc=st.filter(x=>x[1]==='Accepted'||x[1]==='Partially Invoiced');
+  const sumQ=L=>L.reduce((s,x)=>s+totals(x[0]).total,0);
+  const it=ivs.map(totals);const rev=r2(it.reduce((s,t)=>s+t.total,0)),vat=r2(it.reduce((s,t)=>s+t.vat,0)),net=r2(it.reduce((s,t)=>s+t.sub,0));
+  const tots=it.map(t=>t.total);const avg=tots.length?rev/tots.length:0;
+  const nBk=!inArt&&!FS.ok&&!FS.need&&recCount(S)>0;
+  const bkDue=nBk&&!FS.supported&&(!lastBackup()||(Date.now()-lastBackup()>7*864e5&&lastChange()>lastBackup()));
+  const setup=(!STORE_OK&&!inArt?`<div class="banner"><b>This browser can’t keep your records</b>SmartLedger can’t save on this phone when it is opened this way, so your work is lost when you close it. Open SmartLedger from its web link in Chrome (Android) or Safari (iPhone).</div>`:'')+(nBk&&FS.supported?`<div class="banner"><b>Choose a documents folder</b>Your records are only in this browser. Choose a folder and SmartLedger keeps every PDF and a copy of all your records there. <button class="btn sm" style="margin-top:8px" type="button" data-pick="1">Choose or create folder</button></div>`:'')+(bkDue?`<div class="banner"><b>Save a backup of your records</b>Your records are only on this phone, in this browser. ${lastBackup()?'Your last backup was on '+esc(niceDate(dstr(new Date(lastBackup()))))+'.':'You haven’t saved a backup yet.'} Save one to Files or iCloud Drive so nothing is lost if the browser is cleared or you change phones. <button class="btn sm" style="margin-top:8px" type="button" data-bk="1">Save backup</button></div>`:'')+(FS.need?`<div class="banner"><b>Reconnect your documents folder</b>Your phone asks again for permission each time SmartLedger opens. Tap below so new PDFs keep saving to “${esc(FS.name)}”. <button class="btn sm" style="margin-top:8px" type="button" data-fs="1">Reconnect folder</button></div>`:'')+(!S.settings.name?`<div class="banner"><b>Set up your company first</b>Add your company name, abbreviation, banking details and logo so they print on every document. <button class="btn sm" style="margin-top:8px" type="button" data-go="company">Open Settings</button></div>`:'');
+  v.innerHTML=setup+`
+  <div class="seg" role="group" aria-label="Period">${PERIODS.map(([k,l])=>`<button type="button" data-p="${k}" aria-pressed="${UI.period===k}">${l}</button>`).join('')}</div>
+  <div class="grid2 stats" style="margin-top:14px">
+   <div class="card stat big" style="grid-column:1/-1"><div class="l">Revenue (incl. VAT)</div><div class="v" style="font-size:32px">${esc(money(rev))}</div><div class="s">${ivs.length} invoice${ivs.length===1?'':'s'} · ${esc(PERIODS.find(p=>p[0]===UI.period)[1].toLowerCase())}</div></div>
+   ${[['Open quotes',open.length,money(sumQ(open))],['In process',proc.length,money(sumQ(proc))],['Invoiced',ivs.length,'invoices issued'],['VAT',money(vat),'collected on invoices'],['Net sales',money(net),'excl. VAT'],['Quoted',money(qs.reduce((s,q)=>s+totals(q).total,0)),qs.length+' quote'+(qs.length===1?'':'s')]].map(c=>`<div class="card stat"><div class="l">${c[0]}</div><div class="v">${esc(c[1])}</div><div class="s">${esc(c[2])}</div></div>`).join('')}
+  </div>
+  <div class="grid3" style="margin-top:10px">${[['Average',avg],['Smallest',tots.length?Math.min(...tots):0],['Largest',tots.length?Math.max(...tots):0]].map(c=>`<div class="card stat"><div class="l">${c[0]}</div><div class="v">${esc(money(c[1]))}</div><div class="s">invoice</div></div>`).join('')}</div>
+  <h2 class="sec">Quoted vs invoiced</h2>
+  <div class="card">
+   <div class="toggle" role="group" aria-label="Timeline">${[['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']].map(([k,l])=>`<button type="button" data-g="${k}" aria-pressed="${UI.gran===k}">${l}</button>`).join('')}</div>
+   <svg class="chart" id="chart" role="img" aria-label="Quoted and invoiced value over time"></svg>
+   <div class="legend" style="margin-top:10px"><button type="button" data-l="i" aria-pressed="${UI.showI}"><i style="background:var(--green)"></i>Invoiced</button><button type="button" data-l="q" aria-pressed="${UI.showQ}"><i style="background:var(--blue)"></i>Quoted</button></div>
+   <p class="note" id="gap" style="margin:10px 0 0"></p>
+  </div>`;
+  v.onclick=e=>{const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.p){UI.period=t.dataset.p;saveUI();rDash(v)}
+    else if(t.dataset.g){UI.gran=t.dataset.g;saveUI();rDash(v)}
+    else if(t.dataset.l){if(t.dataset.l==='q')UI.showQ=!UI.showQ;else UI.showI=!UI.showI;saveUI();rDash(v)}
+    else if(t.dataset.go)go(t.dataset.go);
+    else if(t.dataset.fs)fsReconnect();
+    else if(t.dataset.pick)fsPick().then(ok=>{if(ok)render()});
+    else if(t.dataset.bk)backupNow()};
+  const qv=qs.reduce((s,q)=>s+totals(q).total,0);
+  $('#gap').textContent=qv>0?`${Math.round(rev/qv*100)}% of the value quoted in this period has been invoiced in it.`:'';
+  drawChart(qs,ivs,a,b);
+}
+function bucketKey(s,g){const d=pd(s);if(g==='daily')return s;if(g==='monthly')return s.slice(0,7);d.setDate(d.getDate()-((d.getDay()+6)%7));return dstr(d)}
+function bucketLabel(k,g){if(g==='monthly'){const[y,m]=k.split('-');return MONTHS[+m-1]+' '+y.slice(2)}const d=pd(k);return d.getDate()+' '+MONTHS[d.getMonth()]}
+function drawChart(qs,ivs,a,b){
+  const svg=$('#chart');if(!svg)return;const g=UI.gran;
+  let start=a;if(a==='0000-01-01'){const ds=[...S.quotes,...S.invoices].map(x=>x.date).sort();start=ds[0]||today()}
+  const end=b>today()?today():b;
+  const keys=[];const d=pd(bucketKey(start,g));const last=bucketKey(end,g);let guard=0;
+  while(guard++<2000){const k=g==='monthly'?dstr(d).slice(0,7):dstr(d);if(k>last)break;keys.push(k);if(g==='daily')d.setDate(d.getDate()+1);else if(g==='weekly')d.setDate(d.getDate()+7);else d.setMonth(d.getMonth()+1)}
+  const K=keys.slice(-120);const idx=new Map(K.map((k,i)=>[k,i]));
+  const Q=K.map(()=>0),V=K.map(()=>0);
+  for(const q of qs){const i=idx.get(bucketKey(q.date,g));if(i!=null)Q[i]+=totals(q).total}
+  for(const iv of ivs){const i=idx.get(bucketKey(iv.date,g));if(i!=null)V[i]+=totals(iv).total}
+  const draw=()=>{const W=svg.clientWidth||320,H=230,l=56,rr=10,t=12,bt=38;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    const max=Math.max(1,...(UI.showQ?Q:[0]),...(UI.showI?V:[0]));const step=niceStep(max/4);const top=Math.ceil(max/step)*step||1;
+    const X=i=>K.length===1?(l+(W-rr))/2:l+i*(W-l-rr)/(K.length-1);const Y=v=>t+(H-t-bt)*(1-v/top);
+    let s='';for(let v=0;v<=top+1e-6;v+=step){s+=`<line x1="${l}" x2="${W-rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">${esc(short(v))}</text>`}
+    const every=Math.max(1,Math.ceil(K.length/Math.max(2,Math.floor((W-l)/58))));
+    K.forEach((k,i)=>{if(i%every===0||i===K.length-1&&K.length<6)s+=`<text x="${X(i)}" y="${H-bt+18}" text-anchor="middle">${esc(bucketLabel(k,g))}</text>`});
+    const path=(A,col)=>{const pts=A.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`);return (K.length>1?`<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round"/>`:'')+(K.length<=40?A.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3.4" fill="${col}"/>`).join(''):'')};
+    if(UI.showQ)s+=path(Q,'var(--blue)');if(UI.showI)s+=path(V,'var(--green)');
+    if(!S.quotes.length&&!S.invoices.length)s+=`<text x="${(W+l)/2}" y="${H/2-10}" text-anchor="middle">Your quotes and invoices will chart here</text>`;
+    svg.innerHTML=s};
+  draw();if(window.ResizeObserver){if(chartRO)chartRO.disconnect();chartRO=new ResizeObserver(draw);chartRO.observe(svg)}
+}
+let chartRO=null;
+function niceStep(x){if(x<=0)return 1;const p=10**Math.floor(Math.log10(x));const f=x/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
+
+/* ---------- lists ---------- */
+function searchBox(key,ph){return`<input type="search" id="srch" placeholder="${ph}" value="${esc(UI.search[key])}" aria-label="${ph}" style="margin-bottom:12px">`}
+function bindSearch(key,fn){const s=$('#srch');if(s)s.oninput=()=>{UI.search[key]=s.value;fn()}}
+const match=(key,...f)=>{const s=UI.search[key].trim().toLowerCase();return !s||f.join(' ').toLowerCase().includes(s)};
+function rQuotes(v){
+  if(!S.quotes.length){v.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><h2>No quotes yet</h2><p>Price your first job: add the client, the line items and your terms.</p><button class="btn pri" type="button" id="first">New quote</button></div>`;$('#first').onclick=()=>openEditor('q',null);return}
+  v.innerHTML=searchBox('quotes','Search client or number')+'<div class="list" id="L"></div>';
+  const fill=()=>{const L=[...S.quotes].sort((a,b)=>b.n-a.n).filter(q=>match('quotes',q.client,noOf('q',q),qStatus(q)));
+    $('#L').innerHTML=L.length?L.map(q=>`<button class="item" type="button" data-id="${esc(q.id)}"><div class="t"><span class="no">${esc(noOf('q',q))}</span><span class="amt">${esc(money(totals(q).total))}</span></div><div class="c">${esc(q.client||'No client')}</div><div class="m">${chip(qStatus(q))}<span>${esc(niceDate(q.date))}</span><span>${q.lines.length} line${q.lines.length===1?'':'s'}</span></div></button>`).join(''):'<p class="note">Nothing matches that search.</p>'};
+  fill();bindSearch('quotes',fill);$('#L').onclick=e=>{const b=e.target.closest('.item');if(b)openDetail('q',b.dataset.id)};
+}
+function rInvoices(v){
+  if(!S.invoices.length){v.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h3"/></svg><h2>No invoices yet</h2><p>Open a quote and tap Invoice full quote or Invoice lines to bill it.</p><button class="btn pri" type="button" id="first">Go to quotes</button></div>`;$('#first').onclick=()=>go('quotes');return}
+  v.innerHTML=searchBox('invoices','Search client or number')+'<div class="list" id="L"></div>';
+  const fill=()=>{const L=[...S.invoices].sort((a,b)=>b.n-a.n).filter(i=>match('invoices',i.client,noOf('i',i),qById(i.quoteId)?noOf('q',qById(i.quoteId)):''));
+    $('#L').innerHTML=L.length?L.map(i=>{const q=qById(i.quoteId);const dn=S.notes.filter(d=>d.invoiceId===i.id);return`<button class="item" type="button" data-id="${esc(i.id)}"><div class="t"><span class="no">${esc(noOf('i',i))}</span><span class="amt">${esc(money(totals(i).total))}</span></div><div class="c">${esc(i.client||'No client')}</div><div class="m"><span>${esc(niceDate(i.date))}</span>${q?`<span>from ${esc(noOf('q',q))}</span>`:''}${dn.length?`<span class="chip Invoiced">Delivery note</span>`:''}</div></button>`}).join(''):'<p class="note">Nothing matches that search.</p>'};
+  fill();bindSearch('invoices',fill);$('#L').onclick=e=>{const b=e.target.closest('.item');if(b)openDetail('i',b.dataset.id)};
+}
+function rNotes(v){
+  if(!S.notes.length){v.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6h13v10H1zM14 9h4l4 4v3h-8z"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg><h2>No delivery notes yet</h2><p>Open an invoice and tap Generate delivery note. It lists exactly what was invoiced.</p><button class="btn pri" type="button" id="first">Go to invoices</button></div>`;$('#first').onclick=()=>go('invoices');return}
+  v.innerHTML=searchBox('delivery','Search client or number')+'<div class="list" id="L"></div>';
+  const fill=()=>{const L=[...S.notes].sort((a,b)=>b.n-a.n).filter(d=>match('delivery',d.client,noOf('d',d),iById(d.invoiceId)?noOf('i',iById(d.invoiceId)):''));
+    $('#L').innerHTML=L.length?L.map(d=>{const iv=iById(d.invoiceId);return`<button class="item" type="button" data-id="${esc(d.id)}"><div class="t"><span class="no">${esc(noOf('d',d))}</span><span class="amt" style="font-weight:500;color:var(--mute)">${d.lines.length} item${d.lines.length===1?'':'s'}</span></div><div class="c">${esc(d.client||'No client')}</div><div class="m"><span>${esc(niceDate(d.date))}</span>${iv?`<span>for ${esc(noOf('i',iv))}</span>`:''}${chip(d.sig?'Signed':'Awaiting signature')}</div></button>`}).join(''):'<p class="note">Nothing matches that search.</p>'};
+  fill();bindSearch('delivery',fill);$('#L').onclick=e=>{const b=e.target.closest('.item');if(b)openDetail('d',b.dataset.id)};
+}
+
+/* ---------- sheet ---------- */
+const sheet=$('#sheet');let pushed=false;
+function showSheet(html,onBack){if(sheet.hidden&&!inArt){try{history.pushState({sl:1},'');pushed=true}catch(e){}}sheet.oninput=sheet.onclick=null;sheet.innerHTML=html;sheet.hidden=false;sheet.scrollTop=0;document.body.style.overflow='hidden';const b=sheet.querySelector('.back');if(b)b.onclick=onBack||closeSheet}
+function closeSheet(){if(pushed){pushed=false;history.back();return}hideSheet()}
+window.addEventListener('popstate',()=>{if(!sheet.hidden){pushed=false;hideSheet()}});
+function hideSheet(){sheet.hidden=true;sheet.innerHTML='';document.body.style.overflow='';render()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').hidden){$('#dlgNo').hidden?$('#dlgYes').click():$('#dlgNo').click()}});
+const hdr=(t,sub)=>`<header class="top"><button class="back" type="button" aria-label="Back">${I.back}</button><div style="flex:1"><div class="brand">${esc(sub)}</div><h1>${esc(t)}</h1></div></header>`;
+
+/* ---------- detail ---------- */
+function openDetail(k,id){
+  const r=k==='q'?qById(id):k==='i'?iById(id):dById(id);if(!r){closeSheet();return}
+  const no=noOf(k,r);let acts='',rel='';
+  const ws=whereSaved(k,r);
+  const pdfBtns=(ws?`<div class="card wide note" style="padding:10px 12px">Saved on your phone: <b style="color:var(--ink);overflow-wrap:anywhere">${esc(ws)}</b></div>`:FS.need?`<button class="btn wide" type="button" data-a="fs">Reconnect folder to save PDFs</button>`:'')+`<button class="btn pri ${canShareFiles?'':'wide'}" type="button" data-a="pdf">${I.pdf}${FS.ok?'Save PDF to folder':'Save PDF'}</button>${canShareFiles?`<button class="btn pri" type="button" data-a="share">${I.share}${k==='d'&&r.sig?'Share signed PDF':'Share PDF'}</button>`:''}`+(k==='i'&&!(S.settings.bank||'').trim()?`<div class="banner wide" style="margin:0"><b>No banking details yet</b>Add them in Settings so they print at the bottom of the invoice.</div>`:'');
+  if(k==='q'){const s=qStatus(r);const invs=S.invoices.filter(i=>i.quoteId===r.id);const rem=r.lines.some(l=>num(l.qty)-invQty(r.id,l.id)>EPS);
+    acts=pdfBtns+(s==='Open'?`<button class="btn wide ok" type="button" data-a="accept">Mark accepted</button>`:s==='Accepted'?`<button class="btn wide" type="button" data-a="unaccept">Mark open again</button>`:'')
+      +`<button class="btn" type="button" data-a="invfull" ${rem?'':'disabled'}>Invoice full quote</button><button class="btn" type="button" data-a="invlines" ${rem?'':'disabled'}>Invoice lines…</button>`
+      +`<button class="btn" type="button" data-a="edit">Edit quote</button><button class="btn" type="button" data-a="dup">Duplicate</button><button class="btn danger wide" type="button" data-a="del">Delete quote</button>`;
+    rel=invs.length?`<h2 class="sec">Invoices on this quote</h2><div class="rel">${invs.sort((a,b)=>a.n-b.n).map(i=>`<button class="item" type="button" data-open="i:${esc(i.id)}"><div class="t"><span class="no">${esc(noOf('i',i))}</span><span class="amt">${esc(money(totals(i).total))}</span></div><div class="m">${esc(niceDate(i.date))}</div></button>`).join('')}</div>`:'';
+    rel=`<div class="card" style="margin-top:12px"><div class="row"><div class="sp"><div class="note">Status</div>${chip(s)}</div><div style="text-align:right"><div class="note">Total</div><b>${esc(money(totals(r).total))}</b></div></div></div>`+rel;
+  }
+  if(k==='i'){const q=qById(r.quoteId);const dns=S.notes.filter(d=>d.invoiceId===r.id);
+    acts=pdfBtns+`<button class="btn wide ok" type="button" data-a="dn">Generate delivery note</button><button class="btn" type="button" data-a="edit">Edit invoice</button><button class="btn danger" type="button" data-a="del">Delete</button>`;
+    rel=(q?`<h2 class="sec">Quote</h2><div class="rel"><button class="item" type="button" data-open="q:${esc(q.id)}"><div class="t"><span class="no">${esc(noOf('q',q))}</span><span class="amt">${esc(money(totals(q).total))}</span></div><div class="m">${chip(qStatus(q))}</div></button></div>`:'')
+      +(dns.length?`<h2 class="sec">Delivery notes</h2><div class="rel">${dns.map(d=>`<button class="item" type="button" data-open="d:${esc(d.id)}"><div class="t"><span class="no">${esc(noOf('d',d))}</span></div><div class="m"><span>${esc(niceDate(d.date))}</span>${chip(d.sig?'Signed':'Awaiting signature')}</div></button>`).join('')}</div>`:'');}
+  if(k==='d'){const iv=iById(r.invoiceId);
+    acts=(r.sig?`<div class="card wide" style="padding:12px 14px"><div class="note">Signed by <b style="color:var(--ink)">${esc(r.sig.name)}</b> on ${esc(sigWhen(r.sig))}</div><img class="sigthumb" alt="Client signature" src="${esc(r.sig.img)}"></div>`:`<button class="btn wide ok" type="button" data-a="sign">${I.sign}Get client signature</button>`)+pdfBtns+`<button class="btn" type="button" data-a="edit">Edit delivery note</button><button class="btn danger" type="button" data-a="del">Delete</button>`;
+    rel=iv?`<h2 class="sec">Invoice</h2><div class="rel"><button class="item" type="button" data-open="i:${esc(iv.id)}"><div class="t"><span class="no">${esc(noOf('i',iv))}</span><span class="amt">${esc(money(totals(iv).total))}</span></div><div class="m">${esc(niceDate(iv.date))}</div></button></div>`:'';}
+  showSheet(hdr(no,r.client||{q:'Quote',i:'Invoice',d:'Delivery note'}[k])+`<main><div class="actions">${acts}</div>${rel}<h2 class="sec">Document</h2><div class="paper" id="paper"></div></main>`);
+  const paper=$('#paper');requestAnimationFrame(()=>preview(k,r,paper));
+  sheet.querySelector('main').onclick=async e=>{const o=e.target.closest('[data-open]');if(o){const[kk,ii]=o.dataset.open.split(':');openDetail(kk,ii);return}
+    const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a==='pdf'){if(FS.ok){fileDoc(k,r);fsChain.then(()=>{toast('Saved to '+(whereSaved(k,r)||'your folder'));openDetail(k,id)})}else saveFile(fileName(k,r),makePdf(k,r),'application/pdf')}
+    if(a==='fs'){fsReconnect().then(()=>openDetail(k,id))}
+    if(a==='share')shareFile(fileName(k,r),makePdf(k,r),'application/pdf');
+    if(a==='accept'){r.accepted=true;saveRec('q',r);toast(no+' marked accepted');openDetail(k,id)}
+    if(a==='unaccept'){r.accepted=false;saveRec('q',r);openDetail(k,id)}
+    if(a==='invfull')invoiceFull(r);
+    if(a==='invlines')openInvLines(r);
+    if(a==='dn')makeDN(r);
+    if(a==='sign')openSign(r.id);
+    if(a==='edit')editExisting(k,r);
+    if(a==='dup'){const c={...JSON.parse(JSON.stringify(r)),id:uid(),n:nextNo('q'),abbr:S.settings.abbr,date:today(),accepted:false,vat:S.settings.vat,created:Date.now()};c.lines.forEach(l=>l.id=uid());S.quotes.push(c);saveRec('q',c);toast('Created '+noOf('q',c));openDetail('q',c.id)}
+    if(a==='del')delDoc(k,r);
+  };
+}
+async function delDoc(k,r){
+  if(k==='q'&&S.invoices.some(i=>i.quoteId===r.id))return tell('Quote has invoices','Delete its invoices first. A quote with invoices against it stays in your records.');
+  if(k==='i'&&S.notes.some(d=>d.invoiceId===r.id))return tell('Invoice has a delivery note','Delete its delivery notes first.');
+  if(!await ask('Delete '+noOf(k,r)+'?','This removes the record from SmartLedger. PDFs you already saved or sent stay as they are.','Delete',true))return;
+  delRec(k,r);toast('Deleted '+noOf(k,r));closeSheet();
+}
+
+/* ---------- invoicing ---------- */
+function createInvoice(q,lines){const iv={id:uid(),n:nextNo('i'),abbr:S.settings.abbr,quoteId:q.id,client:q.client,date:today(),lines,notes:'',vat:q.vat??S.settings.vat,created:Date.now()};S.invoices.push(iv);saveRec('i',iv);return iv}
+async function invoiceFull(q){
+  const lines=q.lines.map(l=>({id:uid(),qline:l.id,type:l.type,desc:l.desc,unit:l.unit,qty:r2q(num(l.qty)-invQty(q.id,l.id)),price:l.price})).filter(l=>l.qty>EPS);
+  if(!lines.length)return tell('Nothing left to invoice','Every line on this quote has been fully invoiced.');
+  const pre={lines,vat:q.vat};
+  if(!await ask('Invoice '+noOf('q',q)+'?',`Everything not yet invoiced goes onto one invoice: ${lines.length} line${lines.length===1?'':'s'}, ${money(totals(pre).total)} incl. VAT.`,'Create invoice'))return;
+  const iv=createInvoice(q,lines);toast('Created '+noOf('i',iv));openDetail('i',iv.id);
+}
+const r2q=n=>Math.round(n*1e6)/1e6;
+function openInvLines(q){
+  const now={};
+  const draw=()=>{
+    const rows=q.lines.map(l=>{const inv=invQty(q.id,l.id),rem=r2q(num(l.qty)-inv);return`<div class="il"><div class="d">${esc(l.desc||'(no description)')}</div><div class="note">${esc(l.unit||'')} · ${esc(money(l.price))} each</div><div class="q"><span>Quoted<b>${qfmt(l.qty)}</b></span><span>Invoiced<b>${qfmt(inv)}</b></span><span>Remaining<b>${qfmt(rem)}</b></span></div>${rem>EPS?`<div class="n"><input type="number" inputmode="decimal" min="0" step="any" max="${rem}" data-l="${esc(l.id)}" value="${now[l.id]??''}" placeholder="Invoice now" aria-label="Quantity to invoice now for ${esc(l.desc)}"><button class="btn sm" type="button" data-all="${esc(l.id)}" data-rem="${rem}">All ${qfmt(rem)}</button></div>`:'<div class="note">Fully invoiced</div>'}</div>`}).join('');
+    showSheet(hdr('Invoice lines',noOf('q',q)+' · '+(q.client||''))+`<main><p class="note" style="margin-top:0">Choose how much of each line to invoice now. You can never invoice more than what remains.</p><div class="lines" style="gap:10px">${rows}</div><div class="tot" id="tt"></div></main><div class="bar"><button class="btn" type="button" id="cx">Cancel</button><button class="btn pri" type="button" id="ok">Create invoice</button></div>`,()=>openDetail('q',q.id));
+    const upd=()=>{const L=q.lines.filter(l=>num(now[l.id])>EPS).map(l=>({qty:num(now[l.id]),price:l.price}));const t=totals({lines:L,vat:q.vat});$('#tt').innerHTML=`<div><span>Subtotal</span><span>${esc(money(t.sub))}</span></div><div><span>VAT (${qfmt(t.rate)}%)</span><span>${esc(money(t.vat))}</span></div><div class="g"><span>Invoice total</span><span>${esc(money(t.total))}</span></div>`;$('#ok').disabled=!L.length};
+    upd();
+    sheet.oninput=e=>{const i=e.target.closest('input[data-l]');if(!i)return;const l=q.lines.find(x=>x.id===i.dataset.l);const rem=r2q(num(l.qty)-invQty(q.id,l.id));let v=num(i.value);if(v>rem+EPS){v=rem;i.value=rem;toast('Only '+qfmt(rem)+' remaining on that line')}if(v<0){v=0;i.value=''}now[l.id]=i.value===''?'':v;upd()};
+    sheet.onclick=e=>{const a=e.target.closest('[data-all]');if(a){now[a.dataset.all]=+a.dataset.rem;const inp=sheet.querySelector(`input[data-l="${CSS.escape(a.dataset.all)}"]`);if(inp)inp.value=a.dataset.rem;upd()}};
+    $('#cx').onclick=()=>{sheet.oninput=sheet.onclick=null;openDetail('q',q.id)};
+    $('#ok').onclick=()=>{const lines=q.lines.filter(l=>num(now[l.id])>EPS).map(l=>({id:uid(),qline:l.id,type:l.type,desc:l.desc,unit:l.unit,qty:Math.min(num(now[l.id]),r2q(num(l.qty)-invQty(q.id,l.id))),price:l.price}));if(!lines.length)return;sheet.oninput=sheet.onclick=null;const iv=createInvoice(q,lines);toast('Created '+noOf('i',iv)+' · '+noOf('q',q)+' is now '+qStatus(q));openDetail('i',iv.id)};
+  };draw();
+}
+async function makeDN(iv){
+  const ex=S.notes.filter(d=>d.invoiceId===iv.id);
+  if(ex.length&&!await ask('Delivery note exists',`${noOf('d',ex[0])} was already made for this invoice. Create another one?`,'Create another'))return;
+  const d={id:uid(),n:nextNo('d'),abbr:S.settings.abbr,invoiceId:iv.id,client:iv.client,date:today(),lines:iv.lines.map(l=>({id:uid(),type:l.type,desc:l.desc,unit:l.unit,qty:l.qty,price:0,qline:null})),created:Date.now()};
+  S.notes.push(d);saveRec('d',d);toast('Created '+noOf('d',d));openDetail('d',d.id);
+}
+
+/* ---------- editor ---------- */
+async function editExisting(k,r){
+  if(k==='q'&&S.invoices.some(i=>i.quoteId===r.id)){if(!await ask('This quote has invoices','Changing quantities also changes what is left to invoice. Lines that were invoiced can’t go below the amount already billed.','Edit anyway'))return}
+  if(k==='d'&&r.sig&&!await ask('This delivery note is signed',`${r.sig.name} signed for the items as they are now. Saving changes removes the signature, and the client can sign again.`,'Edit anyway',true))return;
+  openEditor(k,r);
+}
+function openEditor(k,orig){
+  const isNew=!orig;
+  const E=orig?JSON.parse(JSON.stringify(orig)):{id:uid(),n:nextNo('q'),abbr:S.settings.abbr,client:'',date:today(),lines:[],notes:S.settings.terms,accepted:false,vat:S.settings.vat};
+  let sel=null;let form={type:'Product',desc:'',unit:'',qty:'',price:''};
+  const priced=k!=='d';const name={q:'quote',i:'invoice',d:'delivery note'}[k];
+  const maxFor=l=>{if(k!=='i'||!l.qline)return Infinity;const q=qById(E.quoteId);const ql=q&&q.lines.find(x=>x.id===l.qline);if(!ql)return Infinity;return r2q(num(ql.qty)-invQty(q.id,ql.id,E.id))};
+  const back=()=>isNew?closeSheet():openDetail(k,E.id);
+  showSheet(hdr(isNew?'New quote':'Edit '+noOf(k,E),isNew?noOf('q',E):name)+`<main>
+   <label class="f"><span>Client name</span><input type="text" id="eC" autocomplete="off" value="${esc(E.client)}" placeholder="e.g. Mr J. van der Merwe"></label>
+   <label class="f"><span>Date</span><input type="date" id="eD" value="${esc(E.date)}"></label>
+   <h2 class="sec">Line items</h2>
+   <div class="card" id="lf"></div>
+   <div class="lines" id="eL" style="margin-top:10px"></div>
+   ${priced?'<div class="tot" id="eT"></div>':''}
+   ${k!=='d'?`<label class="f" style="margin-top:18px"><span>${k==='q'?'Notes / terms':'Notes (optional)'}</span><textarea id="eN" rows="4">${esc(E.notes||'')}</textarea></label>`:''}
+  </main><div class="bar"><button class="btn" type="button" id="eX">Cancel</button><button class="btn pri" type="button" id="eS">${isNew?'Create quote':'Save changes'}</button></div>`,back);
+  const lf=$('#lf');
+  const drawForm=()=>{const s=sel!=null;const L=s?E.lines.find(l=>l.id===sel):null;const mx=L?maxFor(L):Infinity;
+    lf.innerHTML=`${priced?`<div class="toggle" role="group" aria-label="Line type"><button type="button" data-t="Product" aria-pressed="${form.type==='Product'}">Product</button><button type="button" data-t="Service" aria-pressed="${form.type==='Service'}">Service</button></div>`:''}
+     <label class="f"><span>Description</span><textarea id="fD" rows="2" placeholder="${form.type==='Service'?'e.g. Labour - certified plumber':'e.g. 22mm copper pipe, class 1'}">${esc(form.desc)}</textarea></label>
+     <div class="${priced?'fr':'fr2'}"><label class="f"><span>Unit</span><input type="text" id="fU" list="units" value="${esc(form.unit)}" placeholder="m, hr, ea"></label>
+     <label class="f"><span>Quantity</span><input type="number" id="fQ" inputmode="decimal" step="any" min="0" value="${esc(form.qty)}"></label>
+     ${priced?`<label class="f"><span>Unit price</span><input type="number" id="fP" inputmode="decimal" step="any" min="0" value="${esc(form.price)}"></label>`:''}</div>
+     ${mx<Infinity?`<p class="note" style="margin:-4px 0 10px">From the quote: at most ${qfmt(mx)} can be on this invoice.</p>`:''}
+     ${priced?`<div class="row" style="margin-bottom:12px"><span class="note">Line total</span><span class="sp"></span><b id="fA">${esc(money(r2(num(form.qty)*num(form.price))))}</b></div>`:''}
+     <div class="actions">${s?`<button class="btn pri" type="button" id="fUp">Update line</button><button class="btn danger" type="button" id="fRm">Remove line</button><button class="btn wide" type="button" id="fCl">Cancel line edit</button>`:`<button class="btn pri wide" type="button" id="fAdd">Add line</button>`}</div>
+     <datalist id="units"><option value="ea"><option value="m"><option value="m²"><option value="m³"><option value="hr"><option value="day"><option value="kg"><option value="l"><option value="set"><option value="lot"></datalist>`};
+  const drawLines=()=>{$('#eL').innerHTML=E.lines.length?E.lines.map((l,i)=>`<button class="ln" type="button" data-id="${esc(l.id)}" aria-pressed="${sel===l.id}"><div class="d">${esc(l.desc||'(no description)')}</div><div class="m"><span>${priced?esc(l.type)+' · ':''}${qfmt(l.qty)} ${esc(l.unit)}${priced?' × '+esc(money(l.price)):''}</span>${priced?`<b>${esc(money(lineAmt(l)))}</b>`:''}</div></button>`).join(''):'<p class="note" style="text-align:center">No lines yet. Fill in the boxes above and tap Add line.</p>';
+    if(priced){const t=totals(E);$('#eT').innerHTML=`<div><span>Subtotal</span><span>${esc(money(t.sub))}</span></div><div><span>VAT (${qfmt(t.rate)}%)</span><span>${esc(money(t.vat))}</span></div><div class="g"><span>Total</span><span>${esc(money(t.total))}</span></div>`}};
+  const readForm=()=>{form.desc=$('#fD').value;form.unit=$('#fU').value;form.qty=$('#fQ').value;if(priced)form.price=$('#fP').value};
+  const valid=()=>{readForm();if(!form.desc.trim()){toast('Type a description for the line');$('#fD').focus();return false}if(!(num(form.qty)>0)){toast('Enter a quantity above 0');$('#fQ').focus();return false}if(priced&&$('#fP').value===''){toast('Enter a unit price');$('#fP').focus();return false}return true};
+  const clear=()=>{sel=null;form={type:form.type,desc:'',unit:'',qty:'',price:''};drawForm();drawLines()};
+  lf.oninput=()=>{readForm();const a=$('#fA');if(a)a.textContent=money(r2(num(form.qty)*num(form.price)))};
+  lf.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.t){readForm();form.type=b.dataset.t;drawForm();return}
+    if(b.id==='fAdd'){if(!valid())return;E.lines.push({id:uid(),type:form.type,desc:form.desc.trim(),unit:form.unit.trim(),qty:num(form.qty),price:priced?num(form.price):0,qline:null});clear();$('#fD').focus()}
+    if(b.id==='fUp'){if(!valid())return;const l=E.lines.find(x=>x.id===sel);const mx=maxFor(l);if(num(form.qty)>mx+EPS){toast('Only '+qfmt(mx)+' can be invoiced on that line');return}Object.assign(l,{type:form.type,desc:form.desc.trim(),unit:form.unit.trim(),qty:num(form.qty),price:priced?num(form.price):0});clear()}
+    if(b.id==='fRm'){E.lines=E.lines.filter(x=>x.id!==sel);clear()}
+    if(b.id==='fCl')clear()};
+  $('#eL').onclick=e=>{const b=e.target.closest('.ln');if(!b)return;if(sel===b.dataset.id){clear();return}sel=b.dataset.id;const l=E.lines.find(x=>x.id===sel);form={type:l.type,desc:l.desc,unit:l.unit,qty:String(l.qty),price:String(l.price)};drawForm();drawLines();lf.scrollIntoView({behavior:'smooth',block:'start'})};
+  drawForm();drawLines();
+  $('#eX').onclick=back;
+  $('#eS').onclick=()=>{
+    E.client=$('#eC').value.trim();E.date=$('#eD').value||today();if($('#eN'))E.notes=$('#eN').value;
+    if(!E.client){toast('Type the client name');$('#eC').focus();return}
+    if(!E.lines.length){toast('Add at least one line');return}
+    if(sel!=null){toast('Tap Update line or Cancel line edit first');return}
+    if(k==='q'&&!isNew){for(const l of orig.lines){const inv=invQty(E.id,l.id);if(inv<=EPS)continue;const nl=E.lines.find(x=>x.id===l.id);if(!nl)return tell('Line already invoiced',`"${l.desc}" has ${qfmt(inv)} invoiced, so it can’t be removed.`);if(num(nl.qty)<inv-EPS)return tell('Quantity too low',`"${l.desc}" already has ${qfmt(inv)} invoiced. The quantity can’t go below that.`)}}
+    if(k==='i'){for(const l of E.lines){const mx=maxFor(l);if(num(l.qty)>mx+EPS)return tell('Over the quote',`"${l.desc}" can be at most ${qfmt(mx)} on this invoice, or the quote would be over-invoiced.`)}}
+    if(isNew){E.created=Date.now();S.quotes.push(E);saveRec('q',E);toast('Created '+noOf('q',E));openDetail('q',E.id);return}
+    const L=listOf(k);const i=L.findIndex(x=>x.id===E.id);if(k==='d')delete E.sig;L[i]=E;saveRec(k,E);toast('Saved '+noOf(k,E));openDetail(k,E.id);
+  };
+  if(isNew)setTimeout(()=>$('#eC').focus(),50);
+}
+
+/* ---------- settings ---------- */
+const cleanAbbr=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)||'ABC';
+function noFolderText(){return inArt?'On this Claude page, each PDF goes through your phone’s save screen when you tap Save PDF. On iPhone choose Save to Files and pick your SmartLedger folder. On Android it lands in Downloads. Your records are kept in your Claude account. For automatic filing into a folder, open the SmartLedger file in Chrome on an Android phone.':'This browser can’t give SmartLedger a folder of its own (iPhone and iPad browsers don’t allow it). Tap Share PDF and choose Save to Files to put each document in your SmartLedger folder in Files. Your records are kept in this browser on this phone, so SmartLedger reminds you to save a backup file now and then.'}
+function rSettings(v){
+  const s=S.settings;
+  const bkLine=lastBackup()?' Last backup: '+niceDate(dstr(new Date(lastBackup())))+'.':' No backup saved yet.';
+  const sync=FS.ok&&cloud.state!=='ok'?['ok',`Saved on this phone and in “${FS.name}” (Data/business_data.json), with daily copies in Data/Backups. Cleared your browser or got a new phone? Open SmartLedger, tap I already have a SmartLedger folder, and pick “${FS.name}” again.`]:cloud.state==='ok'?['ok','Saved to your Claude account. It is private to you and follows you to other devices where you open this page.']:cloud.state==='warn'?['warn','Your online storage could not be reached, so changes on this visit are kept in this browser only. Save a backup to be safe.']:['','Saved on this phone, in this browser only.'+bkLine+' Save a backup now and then, and before you clear your browser or change phones.'];
+  v.innerHTML=`
+  <div class="card">
+   <label class="f"><span>Company name</span><input type="text" id="sN" value="${esc(s.name)}" placeholder="e.g. TTR Solutions (Pty) Ltd"></label>
+   <div class="fr2"><label class="f"><span>Abbreviation</span><input type="text" id="sA" value="${esc(s.abbr)}" maxlength="8" autocapitalize="characters"></label>
+   <label class="f"><span>VAT %</span><input type="number" id="sV" inputmode="decimal" step="any" min="0" value="${esc(s.vat)}"></label></div>
+   <label class="f"><span>Currency abbreviation</span><input type="text" id="sC" value="${esc(s.cur)}" maxlength="6" placeholder="R, $, €, ZAR"></label>
+   <p class="note" id="sEx" style="margin-top:-4px"></p>
+   <label class="f"><span>Banking details (printed at the bottom of every invoice)</span><textarea id="sB" rows="5" placeholder="Bank:&#10;Account name:&#10;Account number:&#10;Branch code:&#10;Reference: invoice number">${esc(s.bank)}</textarea></label>
+   <label class="f"><span>Default quote terms</span><textarea id="sT" rows="4">${esc(s.terms)}</textarea></label>
+   <div class="f" style="margin-bottom:6px"><span style="display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:6px">Company logo</span>
+    <div class="logo"><div class="pv">${s.logo?`<img src="${esc(s.logo)}" alt="Your logo">`:'No logo'}</div><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn sm" type="button" id="sL">${s.logo?'Change':'Choose'} logo</button>${s.logo?'<button class="btn sm danger" type="button" id="sLx">Remove</button>':''}</div></div></div>
+   <button class="btn pri" type="button" id="sS" style="width:100%">Save settings</button>
+  </div>
+  <h2 class="sec">Documents folder</h2>
+  <div class="card" id="fsCard"></div>
+  <h2 class="sec">Your data</h2>
+  <div class="card">
+   <div class="sync ${sync[0]}"><i></i><span>${esc(sync[1])}</span></div>
+   <p class="note">${S.quotes.length} quotes · ${S.invoices.length} invoices · ${S.notes.length} delivery notes</p>
+   <div class="actions"><button class="btn" type="button" id="bE">${I.pdf}Save backup</button><button class="btn" type="button" id="bI">Restore backup</button></div>
+   <p class="note" style="margin-bottom:0">A backup is one .json file with every record and your settings. Keep it in Files, iCloud Drive or Google Drive, or email it to yourself. Restoring a backup replaces what is in SmartLedger now.</p>
+  </div>
+  <div style="text-align:center;margin-top:20px"><button class="btn sm" type="button" id="sW">Show the welcome steps again</button><p class="note">SmartLedger Mobile ${APP_VER} · quotes, invoices and delivery notes</p></div>`;
+  const ex=()=>{const a=cleanAbbr($('#sA').value);$('#sEx').textContent=`Numbers look like ${docNo('q',nextNo('q'),a)}, ${docNo('i',nextNo('i'),a)} and ${docNo('d',nextNo('d'),a)}.`};
+  ex();$('#sA').oninput=ex;
+  const readSettings=()=>{s.name=$('#sN').value.trim();s.abbr=cleanAbbr($('#sA').value);s.vat=num($('#sV').value);s.cur=$('#sC').value.trim();s.bank=$('#sB').value;s.terms=$('#sT').value};
+  $('#sS').onclick=()=>{readSettings();saveSettings();toast('Settings saved');rSettings(v)};
+  $('#sL').onclick=()=>$('#fileLogo').click();
+  $('#sW').onclick=()=>openSetup();
+  const lx=$('#sLx');if(lx)lx.onclick=()=>{s.logo='';s.logoW=s.logoH=0;setLogoImg();saveSettings();rSettings(v)};
+  $('#bE').onclick=()=>backupNow();
+  $('#bI').onclick=()=>$('#fileImport').click();
+  const fc=$('#fsCard');
+  const fsDraw=()=>{
+    if(FS.ok)fc.innerHTML=`<div class="sync ok"><i></i><span>Saving PDFs and data to “${esc(FS.name)}” on this phone</span></div><p class="note">Inside it: Quotes (filed by year), Invoices, Delivery Notes and Data/business_data.json.</p><div class="actions"><button class="btn" type="button" data-f="again">Save all PDFs again</button><button class="btn" type="button" data-f="pick">Change folder</button></div>`;
+    else if(FS.need)fc.innerHTML=`<div class="sync warn"><i></i><span>Folder “${esc(FS.name)}” needs your permission again.</span></div><div class="actions" style="margin-top:12px"><button class="btn pri" type="button" data-f="re">Reconnect folder</button><button class="btn" type="button" data-f="pick">Change folder</button></div>`;
+    else if(FS.supported)fc.innerHTML=`<p class="note" style="margin-top:0">No folder chosen yet. Choose or create one, and SmartLedger files every quote, invoice and delivery note in it by itself.</p><button class="btn pri" type="button" data-f="pick" style="width:100%">Choose or create folder</button>`;
+    else fc.innerHTML=`<p class="note" style="margin:0">${esc(noFolderText())}</p>`;
+  };fsDraw();
+  fc.onclick=async e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;
+    if(f==='pick'){if(await fsPick())rSettings(v)}
+    if(f==='re'){await fsReconnect();rSettings(v)}
+    if(f==='again'){const n=syncFolder(true);fsChain.then(()=>toast(`Saved ${n} PDF${n===1?'':'s'} again`))}};
+  for(const id of['#sN','#sA','#sV','#sC','#sB','#sT'])$(id).addEventListener('change',()=>{readSettings();saveSettings();toast('Saved')});
+}
+$('#fileLogo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const img=new Image();const url=URL.createObjectURL(f);
+  img.onload=()=>{const s=Math.min(1,600/img.naturalWidth,300/img.naturalHeight);const w=Math.max(1,Math.round(img.naturalWidth*s)),h=Math.max(1,Math.round(img.naturalHeight*s));const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+    Object.assign(S.settings,{logo:c.toDataURL('image/jpeg',.88),logoW:w,logoH:h});setLogoImg();saveSettings();toast('Logo saved');if(view==='company')render()};
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('That image could not be read. Try a PNG or JPG.')};img.src=url};
+$('#fileImport').onchange=async e=>{const f=e.target.files[0];e.target.value='';const after=onImported;onImported=null;if(!f)return;let n;try{n=parseData(await f.text()).data}catch(x){return tell('Not a SmartLedger backup','That file could not be read as a SmartLedger backup (.json).')}
+  if(recCount(S)&&!await ask('Replace your data?',`The backup has ${recDesc(n)}. It replaces everything in SmartLedger now (${recDesc(S)}).`,'Replace',true))return;
+  if(cloud.col){for(const k of['q','i','d'])for(const r of listOf(k))cloudDel(KEY[k]+r.id)}
+  if(FS.ok){const old=snapOf()[1];await fsQueue(()=>keepCopy('before restore',old))}
+  S=n;setLogoImg();lsSave();if(cloud.col)pushAll();lsSet(BK_KEY,String(Date.now()));
+  if(FS.ok)syncFolder(true);toast('Restored '+recDesc(n));if(after)after();else render()};
+
+/* ---------- first-run setup ---------- */
+const SETUP_KEY=LS+'.setup';
+const setupDone=()=>{try{return localStorage.getItem(SETUP_KEY)==='1'}catch(e){return false}};
+const markSetup=()=>{try{localStorage.setItem(SETUP_KEY,'1')}catch(e){}};
+function openSetup(step){
+  step=step||'folder';
+  const done=()=>{if(S.settings.name){markSetup();closeSheet();go('dashboard')}else openSetup('company')};
+  if(step==='folder'){
+    const body=FS.supported?`<h2 style="font-size:24px;margin:6px 0 10px">Where should SmartLedger keep your documents?</h2>
+      <p>SmartLedger keeps every PDF and a copy of all your records in one folder on your phone:</p>
+      <div class="card" style="margin:12px 0;line-height:1.7"><b>SmartLedger</b><br>&nbsp;&nbsp;Quotes · filed by year<br>&nbsp;&nbsp;Invoices<br>&nbsp;&nbsp;Delivery Notes<br>&nbsp;&nbsp;Data · your records and daily backups</div>
+      <p><b>New to SmartLedger?</b> Tap <b>Create a new folder</b>, open Documents, tap the menu, choose <b>New folder</b> and call it SmartLedger. Open it, tap <b>Use this folder</b>, then <b>Allow</b>.</p>
+      <p><b>New phone, or cleared your browser?</b> Tap <b>I already have a SmartLedger folder</b> and pick it. Everything in it comes back.</p>`
+     :`<h2 style="font-size:24px;margin:6px 0 10px">Where your documents go</h2><p>${esc(noFolderText())}</p>
+      <p><b>New phone, or cleared your browser?</b> Tap <b>Restore from a backup</b> and pick your SmartLedger backup file.</p>`;
+    const btns=FS.supported?'<button class="btn" type="button" id="wHave">I already have a SmartLedger folder</button><button class="btn pri" type="button" id="wPick">Create a new folder</button>'
+      :(inArt?'':'<button class="btn" type="button" id="wRestore">Restore from a backup</button>')+'<button class="btn pri" type="button" id="wNext">Start fresh</button>';
+    showSheet(hdr('Welcome','SmartLedger')+`<main>${body}${FS.supported?'<p style="text-align:center;margin:14px 0 0"><button class="btn sm" type="button" id="wSkip">Not now</button></p>':''}</main><div class="bar" style="flex-wrap:wrap">${btns}</div>`,()=>openSetup('company'));
+    sheet.querySelector('.back').hidden=true;
+    const nx=()=>openSetup('company');
+    if($('#wNext'))$('#wNext').onclick=nx;
+    if($('#wSkip'))$('#wSkip').onclick=nx;
+    if($('#wPick'))$('#wPick').onclick=async()=>{if(await fsPick())done()};
+    if($('#wHave'))$('#wHave').onclick=async()=>{if(await fsPick('existing'))done()};
+    if($('#wRestore'))$('#wRestore').onclick=()=>{onImported=done;$('#fileImport').click()};
+    return}
+  const s=S.settings;
+  showSheet(hdr('Your company','Step 2 of 2')+`<main>
+   <p style="margin-top:0">These print on every quote, invoice and delivery note. You can change them later in Settings.</p>
+   <label class="f"><span>Company name</span><input type="text" id="wN" value="${esc(s.name)}" placeholder="e.g. TTR Solutions (Pty) Ltd"></label>
+   <label class="f"><span>Company abbreviation (starts every document number)</span><input type="text" id="wA" value="${esc(s.abbr)}" maxlength="8" autocapitalize="characters"></label>
+   <p class="note" id="wEx" style="margin-top:-4px"></p>
+   <div class="fr2"><label class="f"><span>VAT %</span><input type="number" id="wV" inputmode="decimal" step="any" min="0" value="${esc(s.vat)}"></label>
+   <label class="f"><span>Currency</span><input type="text" id="wC" value="${esc(s.cur)}" maxlength="6"></label></div>
+   <label class="f"><span>Banking details (printed at the bottom of every invoice)</span><textarea id="wB" rows="5" placeholder="Bank:&#10;Account name:&#10;Account number:&#10;Branch code:&#10;Reference: invoice number">${esc(s.bank)}</textarea></label>
+   <p class="note">Add your logo and default quote terms in Settings.</p>
+  </main><div class="bar"><button class="btn" type="button" id="wLater">Later</button><button class="btn pri" type="button" id="wSave">Save and start</button></div>`,()=>openSetup('folder'));
+  const ex=()=>{const a=cleanAbbr($('#wA').value);$('#wEx').textContent=`Your numbers: ${docNo('q',nextNo('q'),a)}, ${docNo('i',nextNo('i'),a)}, ${docNo('d',nextNo('d'),a)}`};ex();$('#wA').oninput=ex;
+  const finish=()=>{markSetup();closeSheet();go('dashboard')};
+  $('#wLater').onclick=finish;
+  $('#wSave').onclick=()=>{s.name=$('#wN').value.trim();s.abbr=cleanAbbr($('#wA').value);s.vat=num($('#wV').value);s.cur=$('#wC').value.trim();s.bank=$('#wB').value;
+    saveSettings();toast('Saved');finish()};
+}
+
+/* ---------- home screen (only when opened from a web link) ---------- */
+if(!inArt&&location.protocol==='https:'){const lk=(rel,href,sz)=>{const l=document.createElement('link');l.rel=rel;l.href=href;if(sz)l.sizes=sz;document.head.append(l)};
+  lk('manifest','manifest.webmanifest');lk('apple-touch-icon','icon-180.png','180x180');lk('icon','icon-192.png','192x192');
+  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+/* ---------- start ---------- */
+lsLoad();setLogoImg();
+const started=()=>{setLogoImg();route();if(!setupDone())openSetup()};
+if(!inArt){cloud.ready=true;fsInit().finally(started)}
+else{route();initCloud().then(started)}
+}
+</script>
+</body>
+</html>
